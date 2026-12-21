@@ -208,6 +208,12 @@ def extract(source, wxr):
         metadata = {value(meta, 'wp:meta_key'): value(meta, 'wp:meta_value')
                     for meta in item.findall('wp:postmeta', ns)}
         body, images = convert(value(item, 'content:encoded'), attachments, title)
+        if value(item, 'wp:post_name') == 'agb' and '[bereit / nicht bereit]' in body:
+            # Preserve the shop owner's decision when reimporting the original template.
+            body = body.replace('<p><strong>[Vor Veröffentlichung bitte entsprechend der tatsächlichen Unternehmensentscheidung ergänzen:]</strong></p>', '')
+            body = body.replace(
+                '<p>CTF Container ist zur Teilnahme an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle <strong>[bereit / nicht bereit]</strong> und <strong>[verpflichtet / nicht verpflichtet]</strong>.</p>',
+                '<p>CTF Container ist bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen. Eine Verpflichtung zur Teilnahme besteht nicht.</p>')
         records.append({
             'id': int(value(item, 'wp:post_id')),
             'slug': value(item, 'wp:post_name'),

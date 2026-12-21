@@ -1,0 +1,8 @@
+[Unit]
+Description=Check CTF web DNS and activate HTTPS when it points here
+After=network-online.target nginx.service
+Wants=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /opt/ctfcontainer/current/deploy/https.sh
+TimeoutStartSec=240

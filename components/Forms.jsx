@@ -1,11 +1,12 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowRight,CircleCheck,Landmark,Send} from 'lucide-react'
-import {media,money} from '../lib/urls'
+import {money} from '../lib/urls'
 import './forms.css'
+import QuotePicker from './QuotePicker'
 import {validateFields} from '../lib/checkout.mjs'
 import {quoteSelection,submissionAttempt,sendSubmission} from '../lib/submission.mjs'
-import {CartItems,Empty,Summary,useStore,Quantity,Variants} from './Store'
+import {CartItems,Empty,Summary,useStore} from './Store'
 
 export function Cart(){
  const {ready,lines}=useStore()
@@ -142,23 +143,7 @@ export default function Form({type,preview}){
        <button type="button" aria-pressed={!useCart} onClick={()=>select({basket:false})}>Einzelner Container</button>
        <button type="button" aria-pressed={useCart} onClick={()=>select({basket:true})}>Warenkorb ({count})</button>
      </div>}
-     {quote&&!useCart&&<div className="choose">
-       {basket&&!lines.length&&ready&&<p className="notice">Ihr Warenkorb ist leer. Wählen Sie einen Container aus oder beschreiben Sie Ihren Bedarf.</p>}
-       <label>Container<select value={selected} onChange={e=>{
-         const p=cards.find(p=>p.id===Number(e.target.value))
-         select({selected:e.target.value,variant:p?.variants.find(v=>v.stock),basket:false})
-       }}>
-          <option value="">Beratung zur Auswahl</option>{cards.filter(p=>p.stock).map(p=><option value={p.id} key={p.id}>{p.title}</option>)}
-       </select></label>
-       {product?<><Variants p={product} selected={variant} onSelect={v=>select({variant:v})}/>
-         <div className="quote-preview">
-           <img width="100" height="75" alt="" src={media(variant?.images[0]||product.images[0],true)}/>
-           <div><strong>{product.title}{variant&&' · '+variant.label}</strong>
-             <div className="line-tools"><Quantity qty={qty} set={q=>select({qty:q})}/><b>{money((variant||product).price*qty)}</b></div>
-             <small>inkl. MwSt. zzgl. Versand</small>
-           </div>
-         </div></>:<small>Wählen Sie einen Container aus oder beschreiben Sie Ihren Bedarf im Nachrichtenfeld.</small>}
-     </div>}
+     {quote&&!useCart&&<QuotePicker cards={cards} selection={selection} onChange={select}/>}
      <div className="fields">
        <Field errors={errors} label="Vor- und Nachname" autoComplete="name" name="name" required minLength={2} maxLength={120}/>
        <Field errors={errors} label="Firma" autoComplete="organization" name="company" maxLength={160}/>

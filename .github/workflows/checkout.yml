@@ -6,6 +6,10 @@ on:
       - 'app/api/store/**'
       - 'components/Forms.jsx'
       - 'components/forms.css'
+      - 'components/QuotePicker.jsx'
+      - 'components/quote-picker.css'
+      - 'lib/quote-picker.mjs'
+      - 'deploy/**'
       - 'components/Product.jsx'
       - 'components/Store.jsx'
       - 'lib/checkout.mjs'
@@ -30,6 +34,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --no-audit --no-fund
+      - run: bash -n deploy/release.sh && bash -n deploy/https.sh && node --check deploy/dns.mjs
       - run: npm test
       - run: npm run build
       - run: npm run verify

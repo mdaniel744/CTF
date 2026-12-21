@@ -60,7 +60,7 @@ test('active terms, variant relationships and purchasable offers', () => {
   }
 })
 
-test('imported content has text, approved HTML and no unresolved live placeholders', t => {
+test('imported content has text, approved HTML and no unresolved live placeholders', () => {
   const dynamic = new Set(['shop', 'warenkorb', 'kasse', 'mein-konto', 'wishlist'])
   for (const page of records) {
     if (!dynamic.has(page.slug)) assert.ok(page.html.replace(/<[^>]+>/g, '').trim(), page.slug)
@@ -73,19 +73,14 @@ test('imported content has text, approved HTML and no unresolved live placeholde
   const paths = new Set(['/', ...pages.map(p => '/' + p.slug + '/'),
     ...categories.map(c => '/produktkategorie/' + c.slug + '/'),
     ...products.map(p => '/produkt/' + p.slug + '/')])
-  const pendingAGB = new Set([
-    '[Vor Veröffentlichung bitte entsprechend der tatsächlichen Unternehmensentscheidung ergänzen:]',
-    '[bereit / nicht bereit]', '[verpflichtet / nicht verpflichtet]',
-  ])
+  const terms = pages.find(page => page.slug === 'agb').html
+  assert.match(terms, /CTF Container ist bereit, an einem Streitbeilegungsverfahren/)
+  assert.match(terms, /Eine Verpflichtung zur Teilnahme besteht nicht\./)
   for (const item of [...records, ...products, ...variants, ...categories, ...tags]) {
     const label = item.slug || String(item.id)
     for (const value of Object.values({ ...item, ...item.attributes }).filter(v => typeof v === 'string')) {
       const tokens = value.match(/\[[^\]]+\]|\{\{|\ufffd|lorem ipsum|placeholder|platzhalter|\bTODO\b/gi) ?? []
-      if (label === 'agb' && tokens.length && tokens.every(token => pendingAGB.has(token))) {
-        const warning = 'AGB §19 requires a merchant decision on dispute resolution before live checkout.'
-        if (process.env.CTF_STORE_LIVE === '1') assert.fail(warning)
-        t.diagnostic(warning)
-      } else assert.deepEqual(tokens, [], label)
+      assert.deepEqual(tokens, [], label)
       for (const [tag] of value.matchAll(/<[^>]*>/g)) {
         const link = tag.match(/^<a href="([^"]+)">$/)
         if (link) {

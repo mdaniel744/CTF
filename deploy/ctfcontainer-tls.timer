@@ -1,0 +1,8 @@
+[Unit]
+Description=Check CTF certificate readiness after DNS cutover
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=5min
+AccuracySec=15s
+[Install]
+WantedBy=timers.target

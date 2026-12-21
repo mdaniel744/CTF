@@ -30,7 +30,38 @@ await parallel(paths,async path=>{
    else if(!all.has(file))errors.push([path,'unknown link '+file])
  }
  for(const [,json] of html.matchAll(/<script type="application\/ld\+json">(.+?)<\/script>/g))JSON.parse(json)
- if(path==='/')console.log('Homepage gzip HTML bytes:',gzipSync(html).length)
+ if(path==='/angebot/'){
+   assert(html.includes('class="quote-picker"')&&html.includes('Ohne Modell anfragen'),'missing quote picker')
+   for(const size of ['10 Fuß','20 Fuß','40 Fuß'])assert(html.includes('>'+size+'</button>'),'missing quote size '+size)
+   assert(!html.includes('Beratung zur Auswahl</option>'),'old quote dropdown still present')
+ }
+ if(path==='/'){
+   const header=html.match(/<header\b.*?<\/header>/s)?.[0]||''
+   const cards=html.match(/<section class="wrap types".*?<\/section>/s)?.[0]||''
+   const hero=html.match(/<section class="hero".*?<\/section>/s)?.[0]||''
+   assert(hero.includes('src="/media/41.webp"'),'expected the original crane photograph')
+   assert(!/terminal-|lucide-arrow|lucide-chevron/.test(hero+cards),'unexpected banner art or arrow')
+   for(const category of catalog.categories){
+     const artwork='src="/media/'+category.image+'.webp"'
+     assert(header.includes(artwork)&&cards.includes(artwork),'missing WooCommerce image for '+category.slug)
+   }
+   assert(header.includes('aria-controls="category-menu"')&&header.includes('id="category-menu"'))
+   console.log('Homepage gzip HTML bytes:',gzipSync(html).length)
+ }
+ if(path==='/produktkategorie/20fuss-container/'||path==='/shop/'){
+   const panel=html.match(/<aside class="filter-panel".*?<\/aside>/s)?.[0]||''
+   for(const field of ['Größe / Länge','Containertyp','Höhe','Zustand','Farbe','Boden','Preis']){
+     assert(panel.includes(field),'missing selection group '+field)
+   }
+   assert(panel.includes('Garagencontainer')&&panel.includes('Sperrholzboden'),'missing product options')
+   if(path!=='/shop/')assert(panel.includes('aria-current="page"')&&panel.includes('/produktkategorie/40fuss-container/'),'missing size switch')
+ }
+ if(path==='/shop/'){
+   const sidebar=html.match(/<aside class="filter-panel".*?<\/aside>/s)?.[0]||''
+   assert(sidebar.includes('type="checkbox"')&&sidebar.includes('type="range"'),'missing catalog filter controls')
+   assert.equal((html.match(/<article class="card">/g)||[]).length,catalog.products.length,'catalog size')
+   assert(html.includes('aria-haspopup="dialog"'),'missing mobile filter button')
+ }
 })
 for(const p of catalog.products)for(const v of [p,...p.variants])for(const id of v.images){
  assets.add('/media/'+id+'.webp')

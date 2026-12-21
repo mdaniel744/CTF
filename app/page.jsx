@@ -1,4 +1,4 @@
-import {Truck,Headset,ShieldCheck,Warehouse,ArrowRight} from 'lucide-react'
+import {Truck,Headset,ShieldCheck,Warehouse} from 'lucide-react'
 import {Categories,Hero,Rail} from '../components/Home'
 import {article,meta} from '../lib/site'
 import {site} from '../lib/urls'
@@ -17,12 +17,12 @@ export default function Home(){
         <div><div className="kicker">CTF Container</div><Copy html={sections[0]}/></div>
       </section>
       <section className="story reverse"><img loading="lazy" width="780" height="980" alt="Entladen eines Containers am Zielort" src="/media/10520-sm.webp"/>
-        <div><Copy html={sections[1]}/><a href="/versand-und-lieferung/" className="text-link">Versand und Lieferung <ArrowRight/></a></div>
+        <div><Copy html={sections[1]}/><a href="/versand-und-lieferung/" className="text-link">Versand und Lieferung</a></div>
       </section>
       <section className="deep"><h2>Mehr zum Containerkauf</h2>
         {sections.slice(2,4).map((section,i)=><details key={i}><summary>{section.split('</h2>')[0].slice(4)}</summary><Copy html={section.split('</h2>')[1]}/></details>)}
-        <details><summary>Container mit offener Seite</summary><Copy html={article('grocery-slide-1-2').html.replace(/<h2>.*?<\/h2>/,'')}/><a href="/produktkategorie/offener-seiten-container/" className="text-link">Open Side Container <ArrowRight/></a></details>
-        <details><summary>Kategorien von Versandcontainern</summary><p>Finden Sie den passenden Behälter für Ihre Anforderungen</p><p>Unser Sortiment an zum Verkauf stehenden Behältern</p><Copy html={article('grocery-slide-1').html}/><a href="/shop/" className="text-link">Unser Sortiment <ArrowRight/></a></details>
+        <details><summary>Container mit offener Seite</summary><Copy html={article('grocery-slide-1-2').html.replace(/<h2>.*?<\/h2>/,'')}/><a href="/produktkategorie/offener-seiten-container/" className="text-link">Open Side Container</a></details>
+        <details><summary>Kategorien von Versandcontainern</summary><p>Finden Sie den passenden Behälter für Ihre Anforderungen</p><p>Unser Sortiment an zum Verkauf stehenden Behältern</p><Copy html={article('grocery-slide-1').html}/><a href="/shop/" className="text-link">Unser Sortiment</a></details>
       </section>
     </div>
   </>

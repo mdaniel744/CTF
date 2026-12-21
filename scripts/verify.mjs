@@ -8,6 +8,7 @@ import {join} from 'node:path'
 import {setTimeout as pause} from 'node:timers/promises'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
+import {inbox} from '../lib/storage.mjs'
 const host='127.0.0.1'
 const probe=createServer().listen(0,host)
 await once(probe,'listening')
@@ -15,8 +16,9 @@ const port=probe.address().port
 probe.close()
 const origin='http://'+host+':'+port
 const directory=await mkdtemp(join(tmpdir(),'ctf-verify-'))
+// The read-only inbox and the spawned server must both use the disposable database.
+Object.assign(process.env,{CTF_STORE_DIR:directory,CTF_STORE_LIVE:'0',CTF_WEBHOOK_URL:'',NEXT_TELEMETRY_DISABLED:'1'})
 const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-H',host,'-p',String(port)],{
-  env:{...process.env,CTF_STORE_DIR:directory,CTF_STORE_LIVE:'0',CTF_WEBHOOK_URL:'',NEXT_TELEMETRY_DISABLED:'1'},
   windowsHide:true,stdio:'inherit'
 })
 const exited=once(server,'exit')
@@ -47,38 +49,66 @@ try{
   const account=await post('account',{...person,action:'register',password:randomUUID()})
   assert.equal(account.status,200)
   const cookie=account.headers.get('set-cookie').split(';')[0]
-  const body={...person,preview:true,type:'order',street:'Testweg 1',city:'Berlin',zip:'10115',terms:true,
-    requestId:randomUUID(),items:[{id:10575,variantId:10595,qty:2,price:1}]}
-  const order=await (await post('store',body,cookie)).json()
-  assert(order.preview&&order.reference)
-  const again=await (await post('store',body,cookie)).json()
-  assert.deepEqual(order,again)
-  const guest={...body,requestId:randomUUID()}
-  const purchase=await (await post('store',guest)).json()
-  assert(purchase.preview&&purchase.reference!==order.reference)
-  assert.equal(purchase.totals.total,4250)
-  assert.equal(purchase.items[0].variant,'RAL 7040')
-  assert.deepEqual(await (await post('store',guest)).json(),purchase)
-  const quote={...person,type:'quote',preview:true,requestId:randomUUID(),items:guest.items}
-  const productQuote=await (await post('store',quote)).json()
-  assert(productQuote.preview&&productQuote.reference)
-  assert.equal(productQuote.items[0].qty,2)
-  assert.equal(productQuote.items[0].variant,'RAL 7040')
-  const cart={...quote,requestId:randomUUID(),items:[...quote.items,{id:10556,qty:3}]}
-  const cartQuote=await (await post('store',cart)).json()
-  assert.deepEqual(cartQuote.items.map(i=>i.qty),[2,3])
-  assert.deepEqual(await (await post('store',cart)).json(),cartQuote)
-  assert.equal((await post('store',{...guest,requestId:randomUUID(),terms:false})).status,400)
-  assert.equal((await post('store',{...quote,requestId:randomUUID(),items:[]})).status,400)
-  assert.equal((await post('store',{...quote,requestId:randomUUID(),preview:false})).status,409)
+  let count=0
+  async function submitAndRetry(body,session=''){
+    const payload={...person,preview:true,requestId:randomUUID(),...body}
+    const first=await post('store',payload,session)
+    assert.equal(first.status,200,body.type)
+    const reply=await first.json()
+    assert(reply.ok&&reply.preview&&reply.reference)
+    const retry=await post('store',payload,session)
+    assert.equal(retry.status,200)
+    assert.deepEqual(await retry.json(),reply)
+    count++
+    assert.equal(inbox().length,count,'each original and retry should produce just one record')
+    const saved=inbox(reply.reference)
+    assert.equal(saved.requestId,payload.requestId)
+    assert.equal(saved.type,payload.type)
+    assert.equal(saved.notification,'local')
+    return saved
+  }
+  async function reject(body,status=400){
+    const res=await post('store',{...person,preview:true,requestId:randomUUID(),...body})
+    assert.equal(res.status,status,body.type)
+    const reply=await res.json()
+    assert(reply.ok===false&&reply.error)
+    assert.equal(inbox().length,count,'rejected submissions must not be saved')
+  }
+  const grey={id:10575,variantId:10595,qty:2}
+  const blue={id:10575,variantId:10591,qty:3}
+  const standard={id:10556,variantId:null,qty:1}
+  const cart=[grey,standard]
+  const checkout={type:'order',street:'Testweg 1',city:'Berlin',zip:'10115',terms:true,items:cart}
+  const quote={type:'quote',message:'',items:[blue]}
+  const selection=record=>record.items.map(({id,variantId,qty,variant})=>({id,variantId,qty,variant}))
+  const expectedCart=[{...grey,variant:'RAL 7040'},{...standard,variant:null}]
+  // Guests can order or request a quote without a session, even with an existing account email.
+  const guest=await submitAndRetry(checkout)
+  assert.deepEqual(selection(guest),expectedCart)
+  assert.equal(guest.totals.total,5650)
+  assert.equal(guest.paymentStatus,'unpaid')
+  const productQuote=await submitAndRetry(quote)
+  assert.deepEqual(selection(productQuote),[{...blue,variant:'RAL 5010'}])
+  const cartQuote=await submitAndRetry({...quote,items:cart})
+  assert.deepEqual(selection(cartQuote),expectedCart)
+  await reject({...checkout,items:[]})
+  await reject({...checkout,terms:false})
+  await reject({...checkout,zip:'1234'})
+  await reject({...quote,items:[],message:'  '})
+  await reject({...quote,email:'test@invalid'})
+  await reject({...quote,items:[{...blue,variantId:null}]})
+  await reject({...quote,items:[{...blue,qty:0}]})
+  await reject({...quote,requestId:productQuote.requestId,items:[grey]},409)
+  const order=await submitAndRetry({...checkout,items:[{...grey,price:1}]},cookie)
   const history=await (await fetch(origin+'/api/account/',{headers:{cookie}})).json()
   assert.equal(history.account.orders.length,1)
+  assert.equal(history.account.orders[0].reference,order.reference)
   assert.equal(history.account.orders[0].totals.total,4250)
   for(const type of ['contact','quote']){
-    const reply=await (await post('store',{...person,type,requestId:randomUUID(),message:'Vorschau'})).json()
-    assert(reply.preview&&reply.reference)
+    await submitAndRetry({type,message:'Vorschau'})
   }
-  console.log('Verified redirects, 404, account, guest checkout, variant, totals, retry, invalid inputs, contact and quotes.')
+  await reject({...checkout,preview:false},409)
+  console.log('Verified redirects, 404, guest and account checkout, quote selections, totals, validation, preview mode, retries and contact.')
 }finally{
   if(server.exitCode===null)server.kill()
   await exited

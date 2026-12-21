@@ -13,7 +13,9 @@ const aliases = {
   '/sitemap_index.xml':'/sitemap.xml',
   '/wp-sitemap.xml':'/sitemap.xml',
 }
+const previewPort=process.env.CTF_PREVIEW_PORT
 export default {
+  distDir:/^\d{4}$/.test(previewPort)?'.next-preview-'+previewPort:'.next',
   trailingSlash:true,
   poweredByHeader:false,
   outputFileTracingRoot:process.cwd(),

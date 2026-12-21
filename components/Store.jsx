@@ -71,17 +71,27 @@ export function Store({cards,categories,children}){
     {panel?.id&&<Dialog title="Schnellansicht"><Quick product={panel}/></Dialog>}
   </Context.Provider>
 }
-export function Dialog({title,children,side=false}){
+export function Dialog({title,children,side=false,onDismiss,className=''}){
   const ref=useRef(null)
   const {setPanel}=useStore()
-  const close=()=>setPanel('')
+  const close=()=>{
+    const node=ref.current
+    const dismiss=onDismiss||(()=>setPanel(''))
+    if(side!=='left'||matchMedia('(prefers-reduced-motion: reduce)').matches)return dismiss()
+    if(node.classList.contains('leaving'))return
+    node.classList.add('leaving')
+    Promise.allSettled(node.getAnimations().map(a=>a.finished)).then(()=>{
+      if(node.open)dismiss()
+    })
+  }
   useEffect(()=>{
     const node=ref.current
     node.showModal()
     return ()=>node.close()
   },[])
-  return <dialog className={side?'drawer':'modal'} ref={ref} aria-label={title} onCancel={close} onClick={e=>{if(e.target===ref.current) close()}}>
-    <div className="inside"><div className="dialog-head"><h2>{title}</h2><button type="button" className="icon" aria-label="Schließen" onClick={close}><X/></button></div>{children}</div>
+  const kind=side==='left'?'drawer drawer-left':side?'drawer':'modal'
+  return <dialog className={kind+' '+className} ref={ref} aria-label={title} onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===ref.current) close()}}>
+    <div className="inside"><div className="dialog-head"><h2>{title}</h2><button type="button" className="icon" aria-label="Schließen" onClick={close}><X/></button></div>{typeof children==='function'?children(close):children}</div>
   </dialog>
 }
 export function Empty({title,desc}){
@@ -96,19 +106,20 @@ export function SaveButton({id,compare=false}){
   return <button type="button" aria-pressed={selected} aria-label={label} title={label} onClick={()=>store.toggle(field,id)} className={'icon save '+(selected?'on':'')}>{compare?<Scale/>:<Heart fill={selected?'currentColor':'none'}/>}</button>
 }
 export function Price({offer}){
-  return <div className="price">{offer.variants?.length>0&&<small>ab </small>}{money(offer.price)}{offer.regular>offer.price&&<del>{money(offer.regular)}</del>}</div>
+  return <div className="price">{offer.variants?.length>0&&!offer.matchedVariant&&<small>ab </small>}{money(offer.price)}{offer.regular>offer.price&&<del>{money(offer.regular)}</del>}</div>
 }
 export function Card({p}){
   const {setPanel,add}=useStore()
+  const href=productURL(p)+(p.matchedVariant?'?variante='+p.matchedVariant:'')
   return <article className="card">
     <div className="card-img">
-      <a href={productURL(p)} aria-label={p.title}><img src={media(p.images[0],true)} alt={p.title} loading="lazy" width="540" height="405"/></a>
+      <a href={href} aria-label={p.title}><img src={media(p.images[0],true)} alt={p.title} loading="lazy" width="540" height="405"/></a>
       {p.regular>p.price&&<span className="sale">−{Math.round(100*(1-p.price/p.regular))} %</span>}
       <SaveButton id={p.id}/>
       <div className="peek"><button type="button" className="icon" onClick={()=>setPanel(p)} aria-label="Schnellansicht" title="Schnellansicht"><Eye/></button><SaveButton id={p.id} compare/></div>
     </div>
-    <div className="card-body"><small>{p.attributes.Größe} · {p.attributes.Zustand?.startsWith('Neu')?'Neu':'Gebraucht'}</small>
-    <h3><a href={productURL(p)}>{p.title}</a></h3>
+    <div className="card-body"><small>{[p.attributes.Größe,p.attributes.Höhe==='Standardhöhe'?'Standard':p.attributes.Höhe,p.attributes.Zustand?.startsWith('Neu')?'Neu':'Gebraucht'].filter(Boolean).join(' · ')}</small>
+    <h3><a href={href}>{p.title}</a></h3>
     <div className="card-price"><div><Price offer={p}/><small>inkl. MwSt. zzgl. <a href="/versand-und-lieferung/">Versand</a></small></div><button type="button" className="icon" title={p.variants.length?'Variante wählen':'In den Warenkorb'} aria-label={p.variants.length?'Variante wählen':'In den Warenkorb'} disabled={!p.stock} onClick={()=>p.variants.length?setPanel(p):add(p)}><ShoppingCart/></button></div></div>
   </article>
 }

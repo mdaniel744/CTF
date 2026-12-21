@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eu
+cd /opt/ctfcontainer/current
+export CTF_STORE_DIR=/var/lib/ctfcontainer CTF_STORE_LIVE=1
+exec /usr/bin/node scripts/inbox.mjs "$@"

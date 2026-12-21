@@ -16,11 +16,6 @@ function newerThan(file,time){
   if(st.mtimeMs>time)return true
   return st.isDirectory()&&readdirSync(file).some(f=>newerThan(file+'/'+f,time))
 }
-const build='.next/BUILD_ID'
-const stamp=existsSync(build)?statSync(build).mtimeMs:0
-run('scripts/previews.mjs')
-const stale=!stamp||['app','lib','components','data','package-lock.json','next.config.mjs'].some(name=>newerThan(name,stamp))
-if(stale||!readFileSync('.next/server/app/robots.txt.body','utf8').includes('Disallow: /\n'))run(next,'build','--webpack')
 const host='127.0.0.1'
 function available(port){
   return new Promise(resolve=>{
@@ -31,6 +26,14 @@ function available(port){
 }
 let port=4561
 while(!await available(port))if(++port>4580)throw new Error('Ports 4561–4580 are busy')
+// Each running preview must keep its own static assets and route manifests.
+process.env.CTF_PREVIEW_PORT=String(port)
+const dir='.next-preview-'+port
+const build=dir+'/BUILD_ID', robots=dir+'/server/app/robots.txt.body'
+const stamp=existsSync(build)?statSync(build).mtimeMs:0
+run('scripts/previews.mjs')
+const stale=!stamp||['app','lib','components','data','package-lock.json','next.config.mjs'].some(name=>newerThan(name,stamp))
+if(stale||!existsSync(robots)||!readFileSync(robots,'utf8').includes('Disallow: /\n'))run(next,'build','--webpack')
 const origin='http://'+host+':'+port+'/'
 const child=spawn(process.execPath,[next,'start','-H',host,'-p',String(port)],{stdio:'inherit',windowsHide:true})
 child.on('exit',code=>process.exit(code??1))

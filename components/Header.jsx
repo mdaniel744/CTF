@@ -1,8 +1,9 @@
 'use client'
 import {useState,useEffect,useRef} from 'react'
 import {Phone,Mail,Truck,ChevronDown,ArrowRight,Search,ShoppingCart,Heart,UserRound,Menu,Scale} from 'lucide-react'
-import {categoryURL,productURL,matches,money,media} from '../lib/urls'
+import {productURL,matches,money,media} from '../lib/urls'
 import {Dialog,useStore} from './Store'
+import CategoryTiles from './CategoryTiles'
 
 const links=[['/versand-und-lieferung/','Versand & Lieferung'],['/ueber-uns/','Über uns'],['/kontakt/','Kontakt']]
 function NavLinks(){return links.map(([href,name])=><a key={href} href={href}>{name}</a>)}
@@ -22,17 +23,75 @@ function SearchBox(){
     </div>
   </>
 }
-export default function Header(){
-  const {panel,setPanel,count,wishes,compare,categories}=useStore()
-  const [open,set]=useState(false)
-  const menu=useRef(null)
+function CategoryMenu({categories}){
+  const [open,setOpen]=useState(false)
+  const menu=useRef(null), trigger=useRef(null), delay=useRef(null)
+  const pinned=useRef(false)
+  function close(){
+    clearTimeout(delay.current)
+    pinned.current=false
+    setOpen(false)
+  }
+  function enter(e){
+    clearTimeout(delay.current)
+    if(e.pointerType==='mouse')setOpen(true)
+  }
+  function leave(e){
+    if(e.pointerType!=='mouse'||menu.current.querySelector(':focus-visible'))return
+    delay.current=setTimeout(close,160)
+  }
+  function activate(){
+    clearTimeout(delay.current)
+    // A click following hover keeps the menu open. A second click dismisses it.
+    if(pinned.current)return close()
+    pinned.current=true
+    setOpen(true)
+  }
+  function navigate(e){
+    if(!['ArrowDown','ArrowUp'].includes(e.key))return
+    e.preventDefault()
+    clearTimeout(delay.current)
+    pinned.current=true
+    setOpen(true)
+    const links=Array.from(menu.current.querySelectorAll('a'))
+    const pos=links.indexOf(e.target)
+    const next=e.key==='ArrowDown'?(pos+1)%links.length:pos<=0?links.length-1:pos-1
+    requestAnimationFrame(()=>links[next]?.focus())
+  }
   useEffect(()=>{
-    const outside=e=>{if(!menu.current?.contains(e.target))set(false)}
-    const escape=e=>{if(e.key==='Escape')set(false)}
+    const outside=e=>{if(!menu.current?.contains(e.target))close()}
+    const escape=e=>{
+      if(e.key!=='Escape')return
+      if(menu.current?.contains(document.activeElement))trigger.current.focus()
+      close()
+    }
+    const narrow=matchMedia('(max-width:920px)')
+    narrow.addEventListener('change',close)
     document.addEventListener('pointerdown',outside)
     document.addEventListener('keydown',escape)
-    return ()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape)}
+    return ()=>{
+      clearTimeout(delay.current)
+      narrow.removeEventListener('change',close)
+      document.removeEventListener('pointerdown',outside)
+      document.removeEventListener('keydown',escape)
+    }
   },[])
+  return <div className="menu" ref={menu} onPointerEnter={enter} onPointerLeave={leave}
+    onKeyDown={navigate} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))close()}}>
+    <button type="button" ref={trigger} aria-expanded={open} aria-controls="category-menu" onClick={activate}>
+      Container kaufen <ChevronDown size={16}/>
+    </button>
+    <div id="category-menu" className="drop" inert={!open}>
+      <div className="row-heading">
+        <strong>Container nach Kategorie</strong>
+        <a className="text-link" href="/shop/">Alle Container</a>
+      </div>
+      <CategoryTiles categories={categories}/>
+    </div>
+  </div>
+}
+export default function Header(){
+  const {panel,setPanel,count,wishes,compare,categories}=useStore()
   return <header>
    <div className="top"><div className="wrap">
     <a href="tel:+4915907925032"><Phone/>+49 1590 7925032</a>
@@ -43,10 +102,7 @@ export default function Header(){
     <button className="icon mobile-menu" onClick={()=>setPanel('menu')} aria-label="Menü öffnen"><Menu/></button>
     <a className="logo" href="/"><img className="brand" src="/media/23.webp" width="130" height="65" alt="CTF Container – Startseite"/></a>
     <nav className="desktop" aria-label="Hauptnavigation">
-      <div className="menu" ref={menu} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))set(false)}}>
-        <button aria-expanded={open} onClick={()=>set(!open)}>Container kaufen <ChevronDown size={16}/></button>
-        {open&&<div className="drop">{categories.map(c=><a href={categoryURL(c)} key={c.id}><img width="60" height="30" src={'/type-'+c.id+'.webp'} alt=""/>{c.title}</a>)}<a className="text-link" href="/shop/">Alle Container <ArrowRight/></a></div>}
-      </div>
+      <CategoryMenu categories={categories}/>
       <NavLinks/>
     </nav>
     <div className="tools">
@@ -58,8 +114,8 @@ export default function Header(){
     </div>
    </div>
    {panel==='search'&&<Dialog title="Container suchen"><SearchBox/></Dialog>}
-   {panel==='menu'&&<Dialog title="Menü" side><nav className="mobile-nav"><a href="/shop/">Alle Container</a>
-      {categories.map(c=><a key={c.id} href={categoryURL(c)}><img width="48" height="24" alt="" src={'/type-'+c.id+'.webp'}/>{c.title}</a>)}
+   {panel==='menu'&&<Dialog title="Menü" side="left"><nav className="mobile-nav"><a href="/shop/" className="text-link">Alle Container</a>
+      <CategoryTiles categories={categories}/>
       <NavLinks/><a href="/mein-konto/">Mein Konto</a><a href="/vergleich/">Vergleich ({compare.length})</a><a className="btn" href="/angebot/">Angebot anfragen</a>
    </nav></Dialog>}
   </header>

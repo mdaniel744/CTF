@@ -1,0 +1,38 @@
+.quote-picker{display:grid;gap:17px;margin-bottom:22px;border-bottom:1px solid var(--line);padding-bottom:20px;font-size:14px;min-width:0}
+.quote-picker a,.qp-help button,.qp-edit{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.quote-picker .notice{margin:0}
+.qp-options,.qp-models{padding:0;border:none;min-inline-size:0}
+.qp-options legend,.qp-models legend{font-weight:620;padding:0;margin-bottom:8px}
+.qp-options>div{display:flex;gap:8px;flex-wrap:wrap}
+.qp-options button,.qp-models button{background:white;border:1px solid #c9d5e3;border-radius:8px;min-height:44px}
+.qp-options button{flex:1 0 auto;font-weight:580;line-height:1.25;padding:10px}
+.qp-options button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
+.qp-models>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:9px}
+.qp-models button{display:flex;align-items:center;gap:12px;padding:9px;text-align:left;line-height:1.4}
+.qp-models img,.qp-selected img{flex:none;width:78px;aspect-ratio:4/3;height:auto;object-fit:cover;border-radius:5px}
+.qp-models small,.qp-selected span,.qp-order small{display:block}
+.qp-models strong,.qp-help button,.qp-edit{font-weight:580}
+.qp-models svg{margin-left:auto}
+.qp-models>small{margin-top:8px}
+.qp-models button[aria-pressed=true],.qp-models button:not(:disabled):hover,.qp-options button[aria-pressed=false]:not(:disabled):hover{background:#f3f8ff;color:var(--blue);border-color:var(--blue)}
+.qp-help,.qp-selected span{color:var(--muted)}
+.qp-help button,.qp-edit{min-height:34px}
+.qp-selected{padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--pale);display:flex;align-items:center;gap:16px}
+.qp-selected img{width:clamp(72px,20%,120px)}
+.qp-selected strong,.qp-order strong{font-size:17px;letter-spacing:-.025em}
+.qp-selected span{margin-top:2px}
+.qp-edit{display:flex;align-items:center;gap:6px}
+.quote-picker .variants{margin:0;min-inline-size:0}
+.qp-order,.qp-count{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.qp-order{justify-content:space-between}
+.qp-order>div:last-child{text-align:right}
+.qp-count>span{font-weight:600}
+@media(max-width:540px){
+ .qp-options button{padding:10px 6px}
+ .qp-selected{gap:12px;padding:10px}
+ .qp-selected strong,.qp-order strong{font-size:15px}
+ .qp-count{gap:6px;flex-direction:column;align-items:start}
+ .qp-order{align-items:end;gap:8px}
+ .qp-order>div:last-child{flex:1 1 110px}
+ .qp-order small{font-size:12px}
+}

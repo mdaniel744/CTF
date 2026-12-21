@@ -1,0 +1,27 @@
+[Unit]
+Description=CTF Container Next.js storefront
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+User=ctfcontainer
+WorkingDirectory=/opt/ctfcontainer/current
+Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+Environment=CTF_STORE_LIVE=1 CTF_STORE_DIR=/var/lib/ctfcontainer
+EnvironmentFile=-/etc/ctfcontainer.env
+StateDirectory=ctfcontainer
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4568
+Restart=on-failure
+RestartSec=4
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+MemoryMax=1200M
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

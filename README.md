@@ -1,0 +1,67 @@
+# CTF Container
+
+German Next.js storefront for ctfcontainer.de. The catalog, information pages and galleries render from local data. WordPress, WooCommerce and their page builders are not needed at runtime.
+
+## Local preview
+
+Use Node.js 24 or newer. On Windows, extract the project first and double-click **Start-CTF.cmd**. The launcher installs missing packages, prepares thumbnails, builds the preview, and opens the first available loopback port from 4561 to 4580. Keep that window open while using the shop. The first install needs access to npm or a complete local npm cache.
+
+For a terminal preview, run the following commands from the project root.
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+Visit [the local store](http://127.0.0.1:4561/). For development, use `npm run dev`.
+
+## What was imported
+
+The published WordPress exports dated 21 December 2026 determine the active inventory. The August WPvivid backup supplies original media, category references and two slides. The source snapshot includes 14 published pages, 21 products, 2 color variations, 6 categories, 128 assigned tags and 273 distinct gallery photos. Original German URL slugs are retained, including the green 6 m product's historical `12m` URL. Obsolete links have permanent redirects in `next.config.mjs`.
+
+The new home banner and category illustrations are promotional artwork. Individual listings retain the original store photography. Shared controls replace decorative theme icons. The old theme's generic signature image, sample projects, administrative data, nonpublished workshops, drafts and import placeholders are excluded. No WordPress accounts, password hashes, customer records or historical orders are included.
+
+The 10-foot standard product is classified with the 10-foot containers. Its missing copy was summarized from the product attributes. The new two-color High Cube is classified with the new containers. Catalog corrections and fallback rules are listed in `scripts/catalog.py`.
+
+## Performance and checks
+
+Next pre-renders the public pages. Images use local WebP files, separate thumbnails and deferred gallery loads. No runtime WordPress requests, tracking scripts or remote font requests are required. The prebuild, predev and pretest scripts generate disposable image sizes from the tracked full-size WebP files.
+
+```sh
+npm test
+npm run build
+npm run verify
+```
+
+Verification starts the built app on a free loopback port, crawls pages and referenced assets, checks canonical links, sitemap entries, redirects and the missing-product response, and exercises an isolated preview account and order. It uses a disposable database and sends no customer notifications. The three WXR comparison tests skip automatically when private exports are unavailable. Run `npm run crawl` to check an already running local preview.
+
+## Orders, quotes and accounts
+
+Preview mode is the default. Use test data only. The German delivery charge is €570 gross per order. The server calculates all prices, the single freight fee and the included 19% VAT. SEPA prepayment is arranged after the seller issues payment instructions. The app never charges a payment method or displays unverified bank details.
+
+The database stores orders and inquiries. Run `npm run inbox` on the host for recent submissions or `npm run inbox -- CTF-REFERENCE` to inspect one. If using an environment file, use `node --env-file=.env.local scripts/inbox.mjs`. New accounts show only orders submitted while signed in. Guests can check out. Automated email verification, password recovery, inventory reservation and synchronization with WooCommerce are outside the local workflow.
+
+## Before switching traffic
+
+- Resolve the original AGB section 19 dispute-resolution choices and supply or confirm the withdrawal notice referenced in the terms. Review the contact and legal text for the deployed services. The live-mode content test flags the unresolved section.
+- Confirm the condition of item 10600, the color codes for 10582 and 10587, the collection point stated for 10587 and the heights of 10601 and 10603. Those source fields disagree with the product copy. Confirm current inventory, prices and delivery terms.
+- Provide a persistent, backed-up directory through `CTF_STORE_DIR` outside the public assets. The default is `.private/`. Preview and live SQLite databases are separate. Run on one persistent Node host. Use HTTPS, forward the original Host header and apply request limits at the proxy.
+- Configure a monitored inbox. An optional `CTF_WEBHOOK_URL` receives new live submissions via HTTPS with an optional server-side `CTF_WEBHOOK_TOKEN`. Use only an authorized recipient. Failed notifications remain visible for follow-up. Arrange invoicing and reconciliation separately.
+- For a reviewed release, set `CTF_STORE_LIVE=1` consistently for tests, build and server runtime. Preview builds disable indexing. Keep secrets in the host environment. Never commit the database, exports, credentials or backup archives.
+
+## Refreshing the source snapshot
+
+Use the WordPress Tools export for published pages, products and variations. Keep the three private XML files outside this repository. The optional import tools require Python 3.11+ and the original WPvivid parts for CTF. Use an empty temporary directory for extracted images. Review changes to published IDs, attribute mapping, slugs, counts and new attachments before releasing.
+
+```sh
+python scripts/pages.py BACKUP_DIR ../work/pages.xml
+python scripts/catalog.py BACKUP_DIR ../work/products.xml ../work/variants.xml
+python scripts/extract.py BACKUP_DIR ../work/images
+node scripts/images.mjs ../work/images
+npm test
+npm run build
+npm run verify
+```
+
+The importers parse data without executing backup PHP or SQL. Images referenced by new products must be present in the supplied uploads. Treat any missing image or unmatched taxonomy as an import issue.

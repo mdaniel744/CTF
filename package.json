@@ -1,0 +1,28 @@
+{
+  "name": "ctf-container",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack -H 127.0.0.1 -p 4561",
+    "build": "next build --webpack",
+    "start": "next start -H 127.0.0.1 -p 4561",
+    "test": "node --test tests/*.test.mjs",
+    "predev": "node scripts/previews.mjs",
+    "prebuild": "node scripts/previews.mjs",
+    "pretest": "node scripts/previews.mjs",
+    "crawl": "node scripts/crawl.mjs",
+    "inbox": "node scripts/inbox.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "lucide-react": "1.16.0",
+    "sharp": "0.35.6"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

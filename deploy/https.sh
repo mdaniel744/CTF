@@ -53,5 +53,10 @@ if ! nginx -t || ! systemctl reload nginx; then
   cp -p "$conf.before-tls" "$conf"
   exit 1
 fi
-curl -fsS --retry 3 --retry-connrefused --resolve "$domain:443:127.0.0.1" "https://$domain/angebot/" -o /dev/null
+# The previous Nginx workers can still answer TLS handshakes just after reload.
+for attempt in {1..10}; do
+  if curl -fsS --max-time 5 --resolve "$domain:443:127.0.0.1" "https://$domain/angebot/" -o /dev/null; then break; fi
+  if [[ "$attempt" == 10 ]]; then echo "HTTPS probe failed for $domain" >&2; exit 1; fi
+  sleep 1
+done
 echo "HTTPS active for $ready"

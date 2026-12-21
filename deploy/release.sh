@@ -80,8 +80,14 @@ if [[ ! -e "$conf" ]]; then
   fi
 fi
 printf 'ctf-ok' > /var/www/ctfcontainer-acme/.well-known/acme-challenge/ctf-ready
+chmod 0644 /var/www/ctfcontainer-acme/.well-known/acme-challenge/ctf-ready
 for domain in ctfcontainer.de www.ctfcontainer.de; do
-  curl -fsS --retry 2 -H "Host: $domain" http://127.0.0.1/.well-known/acme-challenge/ctf-ready | grep -Fx 'ctf-ok'
+  # Allow new Nginx workers to start before probing the freshly added host.
+  for attempt in {1..10}; do
+    if curl -fsS -H "Host: $domain" http://127.0.0.1/.well-known/acme-challenge/ctf-ready | grep -Fx 'ctf-ok'; then break; fi
+    if [[ "$attempt" == 10 ]]; then echo "Challenge route not ready for $domain" >&2; exit 1; fi
+    sleep 1
+  done
 done
 systemctl enable "$unit"
 systemctl enable --now ctfcontainer-tls.timer

@@ -43,16 +43,34 @@ try{
   assert.equal(missing.status,404)
   const person={name:'Test Shop',email:'qa@example.invalid'}
   const post=async (route,body,cookie='')=>fetch(origin+'/api/'+route+'/',{
-    method:'POST',headers:{origin,'content-type':'application/json',cookie},body:JSON.stringify(body)})
+    method:'POST',headers:{origin,'sec-fetch-site':'same-origin','content-type':'application/json',cookie},body:JSON.stringify(body)})
   const account=await post('account',{...person,action:'register',password:randomUUID()})
   assert.equal(account.status,200)
   const cookie=account.headers.get('set-cookie').split(';')[0]
-  const body={...person,type:'order',street:'Testweg 1',city:'Berlin',zip:'10115',terms:true,
+  const body={...person,preview:true,type:'order',street:'Testweg 1',city:'Berlin',zip:'10115',terms:true,
     requestId:randomUUID(),items:[{id:10575,variantId:10595,qty:2,price:1}]}
   const order=await (await post('store',body,cookie)).json()
   assert(order.preview&&order.reference)
   const again=await (await post('store',body,cookie)).json()
   assert.deepEqual(order,again)
+  const guest={...body,requestId:randomUUID()}
+  const purchase=await (await post('store',guest)).json()
+  assert(purchase.preview&&purchase.reference!==order.reference)
+  assert.equal(purchase.totals.total,4250)
+  assert.equal(purchase.items[0].variant,'RAL 7040')
+  assert.deepEqual(await (await post('store',guest)).json(),purchase)
+  const quote={...person,type:'quote',preview:true,requestId:randomUUID(),items:guest.items}
+  const productQuote=await (await post('store',quote)).json()
+  assert(productQuote.preview&&productQuote.reference)
+  assert.equal(productQuote.items[0].qty,2)
+  assert.equal(productQuote.items[0].variant,'RAL 7040')
+  const cart={...quote,requestId:randomUUID(),items:[...quote.items,{id:10556,qty:3}]}
+  const cartQuote=await (await post('store',cart)).json()
+  assert.deepEqual(cartQuote.items.map(i=>i.qty),[2,3])
+  assert.deepEqual(await (await post('store',cart)).json(),cartQuote)
+  assert.equal((await post('store',{...guest,requestId:randomUUID(),terms:false})).status,400)
+  assert.equal((await post('store',{...quote,requestId:randomUUID(),items:[]})).status,400)
+  assert.equal((await post('store',{...quote,requestId:randomUUID(),preview:false})).status,409)
   const history=await (await fetch(origin+'/api/account/',{headers:{cookie}})).json()
   assert.equal(history.account.orders.length,1)
   assert.equal(history.account.orders[0].totals.total,4250)
@@ -60,7 +78,7 @@ try{
     const reply=await (await post('store',{...person,type,requestId:randomUUID(),message:'Vorschau'})).json()
     assert(reply.preview&&reply.reference)
   }
-  console.log('Verified redirects, 404, account, variant, order, payment total, retry, contact and quote.')
+  console.log('Verified redirects, 404, account, guest checkout, variant, totals, retry, invalid inputs, contact and quotes.')
 }finally{
   if(server.exitCode===null)server.kill()
   await exited

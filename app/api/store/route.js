@@ -11,8 +11,13 @@ function response(body, status = 200) {
 
 export async function POST(request) {
   try {
-    const submission = prepareSubmission(await readJson(request), catalog.products)
-    return response(await store(submission, sessionHash(request)))
+    const body = await readJson(request)
+    if (body?.preview !== undefined && body.preview !== (process.env.CTF_STORE_LIVE !== '1')) {
+      throw new InputError('Der Shop-Modus hat sich geändert. Bitte laden Sie die Seite neu.', 409)
+    }
+    const submission = prepareSubmission(body, catalog.products)
+    const receipt = await store(submission, sessionHash(request))
+    return response({ ...receipt, items: submission.items, totals: submission.totals })
   } catch (error) {
     if (error instanceof InputError) return response({ ok: false, error: error.message }, error.status)
     console.error('CTF submission could not be saved.')

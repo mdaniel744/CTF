@@ -1,0 +1,35 @@
+name: Checkout and quote checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/api/store/**'
+      - 'components/Forms.jsx'
+      - 'components/forms.css'
+      - 'components/Product.jsx'
+      - 'components/Store.jsx'
+      - 'lib/checkout.mjs'
+      - 'lib/submission.mjs'
+      - 'tests/submission.test.mjs'
+      - 'scripts/verify.mjs'
+      - '.github/workflows/checkout.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CTF_STORE_LIVE: '0'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: npm run verify

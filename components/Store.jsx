@@ -1,8 +1,9 @@
 'use client'
 import {createContext,useContext,useEffect,useRef,useState} from 'react'
-import {X,Minus,Plus,Heart,Trash2,ShoppingCart,Scale,Eye,ArrowRight,Check} from 'lucide-react'
+import {X,Minus,Plus,Heart,Trash2,ShoppingCart,Scale,Eye,ArrowRight,Check,FileText} from 'lucide-react'
 import {media,money,productURL} from '../lib/urls'
 import {totals} from '../lib/checkout.mjs'
+import {quoteUrl} from '../lib/submission.mjs'
 const Context=createContext(null)
 export const useStore=()=>useContext(Context)
 const key='ctf.store.v1'
@@ -26,8 +27,13 @@ export function Store({cards,categories,children}){
     read()
     setReady(true)
     const sync=e=>{if(e.key===key||!e.key)read()}
+    const restorePage=e=>{if(e.persisted)read()}
     window.addEventListener('storage',sync)
-    return ()=>window.removeEventListener('storage',sync)
+    window.addEventListener('pageshow',restorePage)
+    return ()=>{
+      window.removeEventListener('storage',sync)
+      window.removeEventListener('pageshow',restorePage)
+    }
   },[cards])
   function change(field,value){
     const next={...data,[field]:value}
@@ -58,7 +64,9 @@ export function Store({cards,categories,children}){
   return <Context.Provider value={{...data,ready,cards,categories,lines,count,add,update,toggle,clear:()=>change('items',[]),panel,setPanel}}>
     {children}
     {panel==='cart'&&<Dialog title={'Warenkorb ('+count+')'} side>
-      {lines.length?<><CartItems/><Summary/><a className="btn full" href="/kasse/">Zur Kasse <ArrowRight/></a><a className="btn outline full" href="/warenkorb/">Warenkorb ansehen</a></>:<Empty title="Ihr Warenkorb ist leer"/>}
+      {lines.length?<><CartItems/><Summary/><a className="btn full" href="/kasse/">Zur Kasse <ArrowRight/></a>
+        <a className="btn outline full" href="/angebot/?warenkorb=1"><FileText/>Angebot anfragen</a>
+        <a className="text-link full" href="/warenkorb/">Warenkorb ansehen</a></>:<Empty title="Ihr Warenkorb ist leer"/>}
     </Dialog>}
     {panel?.id&&<Dialog title="Schnellansicht"><Quick product={panel}/></Dialog>}
   </Context.Provider>
@@ -111,19 +119,22 @@ export function Variants({p,selected,onSelect}){
 }
 export function Purchase({p,variant}){
   const {add}=useStore(), [qty,setQty]=useState(1)
-  return <div className="purchase"><Quantity qty={qty} set={setQty}/><button className="btn" type="button" disabled={!(variant||p).stock} onClick={()=>add(p,variant,qty)}><ShoppingCart/>In den Warenkorb</button></div>
+  return <>
+    <div className="purchase"><Quantity qty={qty} set={setQty}/><button className="btn" type="button" disabled={!(variant||p).stock} onClick={()=>add(p,variant,qty)}><ShoppingCart/>In den Warenkorb</button></div>
+    <a className="btn outline full" href={quoteUrl(p,variant,qty)}><FileText/>Angebot anfragen</a>
+  </>
 }
 function Quick({product:p}){
-  const [v,setV]=useState(p.variants[0])
+  const [v,setV]=useState(p.variants.find(v=>v.id===p.matchedVariant)||p.variants[0])
   return <div className="quick"><img width="540" height="405" alt={p.title} src={media(v?.images[0]||p.images[0],true)}/><h3>{p.title}</h3>
     <Variants p={p} selected={v} onSelect={setV}/><Price offer={v||p}/><small>inkl. MwSt. zzgl. <a href="/versand-und-lieferung/">Versand</a></small>
-    <Purchase p={p} variant={v}/><a className="text-link" href={productURL(p)}>Produktdetails <ArrowRight/></a></div>
+    <Purchase p={p} variant={v}/><a className="text-link" href={productURL(p)+(v?'?variante='+v.id:'')}>Produktdetails <ArrowRight/></a></div>
 }
 export function CartItems({readOnly=false}){
   const {lines,update}=useStore()
   return <div>{lines.map((line,i)=><div className="cart-item" key={line.id+'-'+line.variantId}>
     <img width="100" height="75" src={media(line.image,true)} alt=""/>
-    <div><a href={productURL(line.product)}>{line.product.title}</a>
+    <div><a href={productURL(line.product)+(line.variantId?'?variante='+line.variantId:'')}>{line.product.title}</a>
       {line.variant&&<small>{line.variant}</small>}
       <div className="line-tools">{readOnly?<small>{line.qty} × {money(line.price)}</small>:<Quantity qty={line.qty} set={q=>update(i,q)}/>}<strong>{money(line.price*line.qty)}</strong>
       {!readOnly&&<button type="button" className="icon" onClick={()=>update(i,0)} aria-label="Artikel entfernen"><Trash2/></button>}</div>

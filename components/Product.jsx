@@ -1,6 +1,6 @@
 'use client'
-import {useState,useRef} from 'react'
-import {Maximize2,X,ChevronRight,ChevronLeft,Check,Truck,FileText,Landmark} from 'lucide-react'
+import {useEffect,useState,useRef} from 'react'
+import {Maximize2,X,ChevronRight,ChevronLeft,Check,Truck,Landmark} from 'lucide-react'
 import {media} from '../lib/urls'
 import {Price,SaveButton,Purchase,Variants,useStore} from './Store'
 export default function Product({p}){
@@ -8,6 +8,11 @@ export default function Product({p}){
  const [index,setIndex]=useState(0)
  const {compare}=useStore()
  const dialog=useRef(null),thumbs=useRef(null),touch=useRef(0)
+ useEffect(()=>{
+   const id=Number(new URLSearchParams(location.search).get('variante'))
+   const selected=p.variants.find(v=>v.id===id&&v.stock)
+   if(selected)setVariant(selected)
+ },[p.variants])
  // WooCommerce variant 10591 inherits its parent's cover, followed by its own photos.
  const images=[...new Set([...(variant?.id===10591?[p.images[0]]:[]),...(variant?.images||[]),...p.images])]
  function show(n){
@@ -39,7 +44,6 @@ export default function Product({p}){
      <ul className="facts"><li><Check/>{(variant||p).stock?'Auf Lager':'Aktuell nicht verfügbar'}</li>
        <li><Truck/>Lieferung in der Regel in 3–10 Werktagen</li><li><Landmark/>Vorkasse per SEPA-Überweisung</li></ul>
      <Purchase p={p} variant={variant}/>
-     <a className="btn outline full" href={'/angebot/?produkt='+p.id+(variant?'&variante='+variant.id:'')}><FileText/>Angebot anfragen</a>
      {compare.includes(p.id)&&<a className="compare-link" href="/vergleich/">Zum Produktvergleich ({compare.length})</a>}
    </div>
  </div>

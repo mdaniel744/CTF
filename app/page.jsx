@@ -3,7 +3,10 @@ import {Categories,Hero,Rail} from '../components/Home'
 import {article,meta} from '../lib/site'
 import {organization} from '../lib/merchant.mjs'
 import {JsonLd,Copy} from '../components/Shared'
-export const metadata=meta('Seecontainer in 10, 20 und 40 Fuß kaufen','/','Seecontainer aus Einmalfahrt und Gebrauchtbestand vergleichen. Inklusive Lieferung und Standardentladung in Deutschland.')
+export const metadata={
+  ...meta('Seecontainer in 10, 20 und 40 Fuß kaufen','/','Seecontainer aus Einmalfahrt und Gebrauchtbestand vergleichen. Inklusive Lieferung und Standardentladung in Deutschland.'),
+  verification:{google:'uYNSD9s67byixohxYpj3RezrfafYaf2oK5BvAdbR4Wg'}
+}
 export default function Home(){
   const sections=article('startseite').html.split(/(?=<h2>)/)
   const benefits=[[ShieldCheck,'Preise inkl. MwSt.','Keine Versandpauschale'],[Truck,'Lieferung in Deutschland','3–10 Werktage nach Zahlungseingang'],[Warehouse,'Standardentladung inklusive','Bei geeigneter Zufahrt'],[Headset,'Persönliche Beratung','Mo – Fr, 6:00 – 20:00 Uhr']]

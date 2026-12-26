@@ -55,6 +55,9 @@ await parallel(paths,async path=>{
    assert(!html.includes('Beratung zur Auswahl</option>'),'old quote dropdown still present')
  }
  if(path==='/'){
+   const head=html.split(/<body\b/i,1)[0].match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1]||''
+   assert.match(head,/<meta name="google-site-verification" content="uYNSD9s67byixohxYpj3RezrfafYaf2oK5BvAdbR4Wg"\s*\/?>/,'Google verification missing from homepage head')
+   assert.equal((html.match(/<meta name="google-site-verification"/g)||[]).length,1,'duplicate verification tags')
    assert(html.includes('"foundingDate":"2013"'),'missing company founding year')
    assert(html.includes('"logo":"'+site+'/ctf-container.svg"'),'wrong organization logo')
    const header=html.match(/<header\b.*?<\/header>/s)?.[0]||''

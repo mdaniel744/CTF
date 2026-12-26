@@ -4,7 +4,7 @@ import {ArrowRight,CircleCheck,Landmark,Send} from 'lucide-react'
 import {money} from '../lib/urls'
 import './forms.css'
 import QuotePicker from './QuotePicker'
-import {validateFields} from '../lib/checkout.mjs'
+import {validateFields,totals} from '../lib/checkout.mjs'
 import {quoteSelection,submissionAttempt,sendSubmission} from '../lib/submission.mjs'
 import {CartItems,CheckoutLink,Empty,Summary,useStore} from './Store'
 
@@ -101,7 +101,8 @@ export default function Form({type,preview}){
  const items=useCart?lines.map(({id,variantId,qty})=>({id,variantId,qty})):product?[{id:product.id,variantId:variant?.id??null,qty}]:[]
  function readFields(node){
    const values=Object.fromEntries(new FormData(node))
-   return {...values,type,separateBilling:values.separateBilling==='on',terms:values.terms==='on',items,preview}
+   return {...values,type,separateBilling:values.separateBilling==='on',terms:values.terms==='on',items,preview,
+     ...(order&&{expectedTotal:totals(lines).total})}
  }
  function edit(event){
    if(error)warn('')

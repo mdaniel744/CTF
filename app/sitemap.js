@@ -1,7 +1,10 @@
-import {categories,pages,products} from '../lib/site'
+import {pages} from '../lib/site'
+import {catalogSnapshot} from '../lib/ecom.mjs'
 import {offerUrl} from '../lib/catalog.mjs'
 import {site,categoryURL,media} from '../lib/urls'
-export default function sitemap(){
+export const dynamic='force-dynamic'
+export default async function sitemap(){
+  const {categories,products}=await catalogSnapshot()
   return [
     ...pages.filter(p=>!['mein-konto','wishlist','kasse','warenkorb'].includes(p.slug)).map(p=>({url:site+(p.id===4593?'/':'/'+p.slug+'/')})),
     {url:site+'/angebot/'},

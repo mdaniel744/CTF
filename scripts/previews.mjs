@@ -9,7 +9,7 @@ const thumbs=new URL('../public/thumb/',import.meta.url)
 await fs.mkdir(thumbs,{recursive:true})
 const offers=catalog.products.flatMap(p=>[p,...p.variants])
 const gallery=new Set(offers.flatMap(offer=>offer.images))
-const sizes=new Set([...offers.flatMap(offer=>offer.images.slice(0,2)),10478,10480,10520])
+const sizes=new Set([...gallery,10478,10480,10520])
 const queue=[...new Set([...gallery,...sizes])]
 async function update(){
   while(queue.length){

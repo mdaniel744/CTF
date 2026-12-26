@@ -42,6 +42,7 @@ if [[ ! -e "$site/.next/BUILD_ID" ]]; then
   cp -a --no-preserve=ownership "$build"/{.next,public,node_modules,app,components,data,lib,scripts,deploy,package.json,package-lock.json,next.config.mjs} "$site/"
   chmod -R u=rwX,go=rX "$site"
 fi
+node --env-file=/etc/ctfcontainer-ecom.env "$site/scripts/ecom-check.mjs"
 old=$(readlink "$root/current" || true)
 link_release() {
   ln -sfn "$1" "$root/next-release"
@@ -71,6 +72,7 @@ curl -fsS "$url/robots.txt" | grep -F 'Sitemap: https://ctfcontainer.de/sitemap.
 curl -fsS "$url/angebot/" | grep -F 'Ohne Modell anfragen' >/dev/null
 curl -fsS "$url/agb/" | grep -F 'Eine Verpflichtung zur Teilnahme besteht nicht' >/dev/null
 node "$site/scripts/crawl.mjs" "$url"
+CTF_STORE_DIR=/var/lib/ctfcontainer CTF_STORE_LIVE=1 node --env-file=/etc/ctfcontainer-ecom.env "$site/scripts/ecom-check.mjs" "$url"
 trap - ERR
 if [[ ! -e "$conf" ]]; then
   install -m 644 "$site/deploy/web.conf" "$conf"

@@ -2,25 +2,25 @@ import {notFound} from 'next/navigation'
 import {inventory} from '../../../lib/inventory'
 import {productSchema} from '../../../lib/product-schema.mjs'
 import {selectOffer,offerUrl} from '../../../lib/catalog.mjs'
-import {meta,article,categories} from '../../../lib/site'
+import {meta,article} from '../../../lib/site'
 import {categoryURL} from '../../../lib/urls'
 import {Crumbs,JsonLd,Copy} from '../../../components/Shared'
 import {Rail} from '../../../components/Home'
 import Product from '../../../components/Product'
 async function lookup(params,searchParams){
  const {slug}=await params
- const products=await inventory()
+ const {products,categories}=await inventory()
  const p=products.find(p=>p.slug===slug)||notFound()
  const id=(await searchParams).variante
  const selected=selectOffer(p,id)||notFound()
- return {p,selected,products}
+ return {p,selected,products,categories}
 }
 export async function generateMetadata({params,searchParams}){
  const {p,selected}=await lookup(params,searchParams)
  return meta(p.seoTitle+(selected.label?' – '+selected.label:''),offerUrl(p,selected),p.seoDescription,selected.images[0])
 }
 export default async function Detail({params,searchParams}){
- const {p,selected,products}=await lookup(params,searchParams)
+ const {p,selected,products,categories}=await lookup(params,searchParams)
  const attrs={...p.attributes,Farbe:selected.label||p.attributes.Farbe}
  const {description,excerpt,seoTitle,seoDescription,...offer}=p
  const related=products.filter(other=>other.id!==p.id&&other.categories.some(c=>p.categories.includes(c)))

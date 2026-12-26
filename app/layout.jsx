@@ -2,7 +2,7 @@ import './base.css'
 import './store.css'
 import localFont from 'next/font/local'
 import {inventory} from '../lib/inventory'
-import {makeCards,categories,live} from '../lib/site'
+import {makeCards,live} from '../lib/site'
 import {site} from '../lib/urls'
 import {Footer} from '../components/Shared'
 import {Store} from '../components/Store'
@@ -13,7 +13,8 @@ export const metadata={
   robots:{index:live,follow:true},icons:{icon:{url:'/ctf-icon.svg',type:'image/svg+xml',sizes:'any'},apple:'/ctf-apple.png'}
 }
 export default async function Layout({children}){
-  const cards=makeCards(await inventory())
+  const {products,categories}=await inventory()
+  const cards=makeCards(products)
   return <html lang="de"><body className={font.className}>
     <a className="skip" href="#inhalt">Zum Inhalt springen</a>
     <Store cards={cards} categories={categories}>

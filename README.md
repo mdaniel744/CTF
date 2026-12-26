@@ -1,6 +1,6 @@
 # CTF Container
 
-German Next.js storefront for ctfcontainer.de. The catalog, information pages and galleries render from local data. WordPress, WooCommerce and their page builders are not needed at runtime.
+German Next.js storefront for ctfcontainer.de. The live catalog reads ECOM on the server. The preview catalog, page content and photos are local. WordPress, WooCommerce and their page builders are not needed at runtime.
 
 ## Local preview
 
@@ -35,6 +35,14 @@ npm run verify
 ```
 
 Verification starts the built app on a free loopback port, crawls pages and referenced assets, checks canonical links, sitemap entries, redirects and the missing-product response, and exercises an isolated preview account and order. It uses a disposable database and sends no customer notifications. The three WXR comparison tests skip automatically when private exports are unavailable. Run `npm run crawl` to check an already running local preview.
+
+## CTF catalog in ECOM
+
+Production uses the existing ctfcontainer.de tenant. The service reads CTF_ECOM_PUBLIC_KEY from /etc/ctfcontainer-ecom.env (a publishable key only). CTF_ECOM=1 and CTF_STORE_LIVE=1 enable it. Local previews never use the dashboard. Run `node --env-file=/etc/ctfcontainer-ecom.env scripts/ecom-check.mjs` to reconcile published rows. Add `--seed` for an exact initial comparison or a storefront origin to compare rendered pages. For live availability checks set CTF_STORE_DIR and CTF_STORE_LIVE to the service values.
+
+Keep existing slugs and SKUs stable. 21 models map to 22 active rows. The two finishes share a family. The second finish redirects to its color-specific URL. New models, category paths and photos require a storefront release. Preserve each category slug in the comma-separated Kategorien attribute. The specific type or used condition is primary for multi-category products. The catalog also reads the primary category, title, basic formatted copy, attributes, photo order within each gallery, quantity and net EUR price. Enter net prices with up to four decimals. German VAT is added once at 19 percent. Only current advertised prices were imported.
+
+The dashboard quantity is the stock allocation before local reservations. Add new stock to that allocation. Do not manually subtract web orders twice. SQLite on the CTF host remains authoritative for reservations, orders, contacts and quotes. The CTF integration sends no customer data to Supabase. Pages cache reads for 30 seconds and checkout rechecks the current catalog. If ECOM is down, new orders are blocked and quote requests stay available. The import generator in scripts/ecom-import.mjs targets an empty CTF store only and never runs at deployment.
 
 ## Orders, quotes and accounts
 

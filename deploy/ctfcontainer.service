@@ -9,7 +9,9 @@ User=ctfcontainer
 WorkingDirectory=/opt/ctfcontainer/current
 Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
 Environment=CTF_STORE_LIVE=1 CTF_STORE_DIR=/var/lib/ctfcontainer
+Environment=CTF_ECOM=1
 EnvironmentFile=-/etc/ctfcontainer.env
+EnvironmentFile=/etc/ctfcontainer-ecom.env
 StateDirectory=ctfcontainer
 StateDirectoryMode=0700
 UMask=0077

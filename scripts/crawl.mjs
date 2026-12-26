@@ -2,7 +2,7 @@ import * as catalog from '../lib/catalog.mjs'
 import pages from '../data/pages.json' with {type:'json'}
 import {gzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
-import {productURL,categoryURL,tagURL,site} from '../lib/urls.js'
+import {productURL,categoryURL,tagURL,site,money} from '../lib/urls.js'
 const base=process.argv[2]||'http://127.0.0.1:4561'
 const paths=[...pages.filter(p=>p.type==='page').map(p=>p.id===4593?'/':'/'+p.slug+'/'),...catalog.categories.map(categoryURL),...catalog.products.map(productURL),...catalog.tags.map(tagURL),'/angebot/','/vergleich/','/widerruf/',...catalog.products.flatMap(p=>p.variants.slice(1).map(v=>catalog.offerUrl(p,v)))]
 const all=new Set(paths), assets=new Set(), errors=[]
@@ -43,10 +43,10 @@ await parallel(paths,async path=>{
    assert.equal(schema.offers.shippingDetails.shippingRate.value,0)
    assert.equal(schema.offers.itemCondition,'https://schema.org/UsedCondition')
    if(path.includes('variante=10595')){
-     assert.equal(schema.offers.price,'1840.00')
+     assert(Number(schema.offers.price)>0)
      assert.equal(schema.sku,'10405-10595')
      assert(html.includes('src="/media/10632.webp"'))
-     assert(html.includes('1.840,00'))
+     assert(html.includes(money(Number(schema.offers.price)).split(/\s/)[0]))
    }
  }
  if(path==='/angebot/'){

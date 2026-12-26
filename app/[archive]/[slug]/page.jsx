@@ -1,5 +1,6 @@
 import {notFound} from 'next/navigation'
 import {tags,categories,meta} from '../../../lib/site'
+import {inventory} from '../../../lib/inventory'
 import {categoryURL,tagURL} from '../../../lib/urls'
 import {Crumbs,Copy} from '../../../components/Shared'
 import List from '../../../components/List'
@@ -10,7 +11,7 @@ export const generateStaticParams=()=>[
 ]
 async function find(params){
  const {archive,slug}=await params
- if(archive==='produktkategorie')return {category:categories.find(c=>c.slug===slug)||notFound()}
+ if(archive==='produktkategorie')return {category:(await inventory()).categories.find(c=>c.slug===slug)||notFound()}
  if(archive==='produkt-schlagwort')return {tag:tags.find(t=>t.slug===slug)||notFound()}
  notFound()
 }

@@ -16,7 +16,8 @@ import xml.etree.ElementTree as ET
 from readwp import tables
 
 
-OUTPUT = Path(__file__).resolve().parent.parent / 'data' / 'pages.json'
+# Never overwrite the reviewed seller details with legacy WordPress content.
+OUTPUT = Path(__file__).resolve().parent.parent / '.private' / 'pages-import.json'
 SHORTCODE = re.compile(
     r'\[(/?(?:vc_\w+|woodmart_\w+|woocommerce_\w+|contact-form-7|promo_banner))\b([^\]]*)\]'
 )

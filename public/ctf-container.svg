@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 100" width="680" height="200" role="img" aria-label="CTF Container">
+  <title>CTF Container</title>
+  <g id="container">
+    <path fill="#ffbf12" d="M1 25 78 1l42 12-75 25Z"/>
+    <path fill="#0055b7" fill-rule="evenodd" d="M1 25 45 37l75-24v58L45 99 1 84ZM51 41v49l6-2V39Zm12-4v49l6-2V35Zm12-4v48.6l6-2.2V31Zm12-4v48.1l6-2.2V27Zm12-4v47.6l6-2.2V23Zm12-4v47.1l4-1.5V19.7Z"/>
+    <path fill="#063f91" d="m1 25 44 12v62L1 84Z"/>
+    <path fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="miter" d="m6.5 32 33 9v50l-33-11ZM15 34.5v48m15-44v49M11 47l8 2.4m7 2 8 2.4M11 66l8 2.5m7 2.2 8 2.6"/>
+  </g>
+  <g id="ctf" fill="#0b203a">
+    <path d="M203 37h-20v-3q0-4-4-4h-18q-5 0-5 5v12q0 5 5 5h18q4 0 4-4v-2h20v6q0 16-16 16h-33q-19 0-19-19V33q0-19 19-19h33q16 0 16 16Z"/>
+    <path d="M209 14h65v16h-22v38h-21V30h-22ZM280 14h59v16h-38v7h34v15h-34v16h-21Z"/>
+  </g>
+  <g id="wordmark" transform="translate(134 74) scale(1.025 1)" fill="#0055b7" fill-rule="evenodd">
+    <path d="M20 5.6 15 8a5 5 0 1 0 0 4l5 2.4a10.6 10.6 0 0 1-9.4 5.6C4.5 20 0 16 0 10S4.5 0 10.6 0A10.6 10.6 0 0 1 20 5.6Z"/>
+    <path d="M34 0c6.3 0 10.6 4.2 10.6 10S40.3 20 34 20s-10.6-4.2-10.6-10S27.7 0 34 0Zm0 5a4.8 5 0 1 0 0 10 4.8 5 0 1 0 0-10Z"/>
+    <path d="M49 .5h5l9 10.4V.5h5.5v19h-5L54.5 9v10.5H49Z"/>
+    <path d="M72.5.5h18V5h-6.2v14.5h-5.6V5h-6.2ZM91 19.5 99 .5h6.4l8.1 19h-6.1l-1.2-3.4h-8l-1.3 3.4Zm9-7.6h4.5L102.2 6ZM117 .5h5.6v19H117Z"/>
+    <path d="M128.5 .5h5l9 10.4V.5h5.5v19h-5L134 9v10.5h-5.5Z"/>
+    <path d="M153.5.5H171.5V5H159v2.8h11V12h-11v3h12.8v4.5h-18.3Z"/>
+    <path transform="translate(-9 0) scale(1.03 1)" d="M181 .5h11.5c5.7 0 9.1 2.5 9.1 7.1 0 3.1-1.7 5.1-4.7 6.2l5.5 5.7h-7l-4.4-5h-4v5h-6Zm6 4.6v5h5c2.4 0 3.4-.8 3.4-2.5S194.4 5.1 192 5.1Z"/>
+  </g>
+</svg>

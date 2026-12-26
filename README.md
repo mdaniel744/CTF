@@ -20,9 +20,9 @@ Visit [the local store](http://127.0.0.1:4561/). For development, use `npm run d
 
 The WordPress snapshot includes 14 pages, 21 products, 2 color variations, 6 categories, 128 tags and 273 original gallery photos. Corrected product paths redirect from the original slugs. Tag archives remain reachable for bookmarks and are excluded from the sitemap and indexing.
 
-The two home banners use unbranded photographs from the WordPress media library (attachments 41 and 10968). The navigation and homepage share the original blue WooCommerce category images. Individual listings retain the original store photography. Shared controls replace decorative theme icons. The old theme's generic signature image, sample projects, administrative data, nonpublished workshops, drafts and import placeholders are excluded. No WordPress accounts, password hashes, customer records or historical orders are included.
+The two home banners use unbranded photographs from the WordPress media library (attachments 10871 and 10968). The navigation and homepage share the original blue WooCommerce category images. Individual listings retain the original store photography. Shared controls replace decorative theme icons. The old theme's generic signature image, sample projects, administrative data, nonpublished workshops, drafts and import placeholders are excluded. No WordPress accounts, password hashes, customer records or historical orders are included.
 
-The storefront uses curated German content in data/pages.json and data/catalog.json. lib/catalog.mjs maps identifiers, redirects and selected galleries. Reimporting replaces editorial corrections. Compare changes in a separate checkout and retain the reviewed content and tests.
+The storefront uses curated German content in data/pages.json and data/catalog.json. lib/catalog.mjs maps identifiers, redirects and selected galleries. Page imports are staged in `.private/pages-import.json` for manual review. Preserve the shop’s legal details, business history and current images. Product imports replace editorial corrections. Compare changes in a separate checkout and retain the reviewed content and tests.
 
 ## Performance and checks
 

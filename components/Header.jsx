@@ -101,7 +101,7 @@ export default function Header(){
    </div></div>
    <div className="wrap navbar">
     <button className="icon mobile-menu" onClick={()=>setPanel('menu')} aria-label="Menü öffnen"><Menu/></button>
-    <a className="logo" href="/"><img className="brand" src="/media/23.webp" width="130" height="65" alt="CTF Container – Startseite"/></a>
+    <a className="logo" href="/"><img className="brand" src="/ctf-container.svg" width="170" height="50" alt="CTF Container – Startseite"/></a>
     <nav className="desktop" aria-label="Hauptnavigation">
       <CategoryMenu categories={categories}/>
       <NavLinks/>

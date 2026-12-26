@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128" role="img" aria-label="CTF Container">
+  <path fill="#ffbf12" d="M2 17 40 4l22 7-38 13Z"/>
+  <path fill="#0055b7" d="M24 24 62 11v35L24 60Z"/>
+  <path fill="#063f91" d="m2 17 22 7v36L2 52Z"/>
+  <path fill="none" stroke="#fff" stroke-width="3.5" d="M32 27v25m10-29v25m11-29v25M8 25v23m9-20v23"/>
+</svg>

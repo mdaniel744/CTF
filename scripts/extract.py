@@ -7,7 +7,7 @@ dest=Path(dest)
 dest.mkdir(exist_ok=True,parents=True)
 base=Path(__file__).resolve().parents[1]
 catalog=json.loads((base/'data/catalog.json').read_text(encoding='utf8'))
-images={23,41,10478,10480,10487,10514,10516,10517,10518,10520,10554}
+images={10478,10480,10520}
 images.update(p['image'] for p in catalog['categories'] if p['image'])
 for p in catalog['products']:
     for offer in [p,*p['variants']]:

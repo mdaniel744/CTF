@@ -21,6 +21,10 @@ await parallel(paths,async path=>{
  const res=await fetch(base+path,{redirect:'manual'})
  assert.equal(res.status,200)
  const html=await res.text()
+ assert(html.includes('src="/ctf-container.svg"')&&html.includes('src="/ctf-container-light.svg"'),'missing header or footer identity')
+ assert(html.includes('href="/ctf-icon.svg"'),'missing browser icon')
+ assert(!/CTF Container(?: |-)Terminal|Fallersleben|Wolfsburg|Bad Kreuznach|Nikolaus-Otto-Straße|HRB 204207|DE290745803|\/media\/(?:23|10487)\.webp|terminal-\d+\.webp/i.test(html),'retired identity')
+ if(path==='/ueber-uns/')assert(html.includes('CTF UG (haftungsbeschränkt) wurde 2013 gegründet'),'company founding year')
  assert.equal((html.match(/<h1\b/g)||[]).length,1,'expected one heading')
  assert(html.includes('rel="canonical" href="'+site+path+'"'),'canonical')
  if(path.startsWith('/produkt-schlagwort/')||path==='/widerruf/'){
@@ -29,7 +33,7 @@ await parallel(paths,async path=>{
  }else if(!['/kasse/','/warenkorb/','/mein-konto/','/vergleich/','/wishlist/'].includes(path))assert(sitemap.includes('<loc>'+site+path+'</loc>'),'sitemap')
  for(const [_,link] of html.matchAll(/(?:href|src)="(\/[^"]+)"/g)){
    const file=link.split('?')[0]
-   if(/\.(?:webp|png|js|css|woff2)$/.test(file))assets.add(file)
+   if(/\.(?:webp|png|svg|js|css|woff2)$/.test(file))assets.add(file)
    else if(!all.has(file))errors.push([path,'unknown link '+file])
  }
  for(const [,json] of html.matchAll(/<script type="application\/ld\+json">(.+?)<\/script>/g))JSON.parse(json)
@@ -51,10 +55,12 @@ await parallel(paths,async path=>{
    assert(!html.includes('Beratung zur Auswahl</option>'),'old quote dropdown still present')
  }
  if(path==='/'){
+   assert(html.includes('"foundingDate":"2013"'),'missing company founding year')
+   assert(html.includes('"logo":"'+site+'/ctf-container.svg"'),'wrong organization logo')
    const header=html.match(/<header\b.*?<\/header>/s)?.[0]||''
    const cards=html.match(/<section class="wrap types".*?<\/section>/s)?.[0]||''
    const hero=html.match(/<section class="hero".*?<\/section>/s)?.[0]||''
-   assert(hero.includes('src="/media/41.webp"'),'expected the original crane photograph')
+   assert(hero.includes('src="/media/10871.webp"'),'expected unbranded container photograph')
    assert(!/terminal-|lucide-arrow|lucide-chevron/.test(hero+cards),'unexpected banner art or arrow')
    for(const category of catalog.categories){
      const artwork='src="/media/'+category.image+'.webp"'

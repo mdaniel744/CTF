@@ -1,6 +1,9 @@
 import {redirects} from './lib/catalog.mjs'
 const aliases = {
   ...redirects,
+  '/favicon.png':'/ctf-apple.png',
+  '/favicon.ico':'/ctf-icon.svg',
+  '/media/23.webp':'/ctf-container.svg',
   '/startseite/':'/',
   '/erstattungen_rueckgaben/':'/erstattungen-rueckgaben/',
   '/ruecktrittsbedingungen/':'/erstattungen-rueckgaben/',

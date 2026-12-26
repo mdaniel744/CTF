@@ -34,12 +34,18 @@ try{
   const aliases={
     '/erstattungen_rueckgaben/':'/erstattungen-rueckgaben/',
     '/produkt/20ft-high-cube-container-rot/':'/produkt/20-fuss-container-verkehrsrot/',
-    '/shop/page/2/':'/shop/'
+    '/shop/page/2/':'/shop/',
+    '/media/23.webp':'/ctf-container.svg',
+    '/favicon.png':'/ctf-apple.png'
   }
   for(const [path,expected] of Object.entries(aliases)){
     const res=await fetch(origin+path,{redirect:'manual'})
     assert.equal(res.status,308,path)
     assert.equal(new URL(res.headers.get('location'),origin).pathname,expected)
+  }
+  for(const asset of ['/media/10487.webp','/media/10487-sm.webp','/terminal-960.webp','/terminal-1560.webp','/terminal-2160.webp']){
+    const response=await fetch(origin+asset,{method:'HEAD',redirect:'manual'})
+    assert.equal(response.status,404,asset)
   }
   const missing=await fetch(origin+'/produkt/kein-container/')
   assert.equal(missing.status,404)

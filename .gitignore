@@ -16,3 +16,5 @@ __pycache__/
 .DS_Store
 public/thumb/
 public/media/*-sm.webp
+public/ctf-container-light.svg
+public/ctf-apple.png

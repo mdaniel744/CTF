@@ -8,7 +8,7 @@ export function Hero(){
  const touch=useRef(0)
  return <section className={'hero'+(second?' second':'')} aria-label="Container-Angebote" onTouchStart={e=>touch.current=e.touches[0].clientX} onTouchEnd={e=>{if(Math.abs(e.changedTouches[0].clientX-touch.current)>50)setSecond(!second)}}>
    {second?<img className="hero-photo" key="open" src="/media/10968.webp" width="1024" height="768" alt="Blau-weißer Seecontainer mit geöffneter Längsseite auf dem Depotgelände"/>:
-    <img className="hero-photo" key="depot" alt="Ein Kran hebt einen Seecontainer zwischen gestapelten Containern an" src="/media/41.webp" srcSet="/media/41-sm.webp 780w, /media/41.webp 1680w" sizes="(max-width:700px) 100vw, 70vw" fetchPriority="high" width="1680" height="1116"/>}
+    <img className="hero-photo" key="standard" alt="Blauer Seecontainer mit geschlossenen Stirntüren" src="/media/10871.webp" srcSet="/media/10871-sm.webp 540w, /media/10871.webp 1280w" sizes="(max-width:700px) 100vw, 70vw" fetchPriority="high" width="1280" height="960"/>}
    <div className="wrap hero-inner"><div className="hero-text" aria-live="polite">
       <div className="kicker">{second?'Open Side Container':'10, 20 und 40 Fuß'}</div>
       <h1>{second?<>Seecontainer mit<br/>offener Seite</>:<>Seecontainer<br/>kaufen</>}</h1>

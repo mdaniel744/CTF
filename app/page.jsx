@@ -13,7 +13,7 @@ export default function Home(){
     <div className="benefits"><div className="wrap">{benefits.map(([Icon,title,caption])=><div key={title}><Icon/><div><b>{title}</b><small>{caption}</small></div></div>)}</div></div>
     <Rail title="Container im Sortiment" ids={[10607,10556,10579,10601,10587,10605,10575,10606,10590,10584]}/>
     <div className="wrap">
-      <section className="story"><img width="566" height="580" loading="lazy" alt="Seecontainer im Lager" src="/media/10516.webp"/>
+      <section className="story"><img width="1024" height="768" loading="lazy" alt="Gestapelte blaue Seecontainer" src="/media/10966.webp"/>
         <div><div className="kicker">CTF Container</div><Copy html={sections[0]}/></div>
       </section>
       <section className="story reverse"><img loading="lazy" width="780" height="980" alt="Entladen eines Containers am Zielort" src="/media/10520-sm.webp"/>

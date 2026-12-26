@@ -22,7 +22,7 @@ const line=(qty,id=10595)=>({id:10575,variantId:id,qty})
 
 test('one consistent legal seller, costs and consumer information',()=>{
   const page=slug=>pages.find(p=>p.slug===slug).html
-  for(const value of Object.values(merchant))assert.ok(page('impressum').includes(value),value)
+  for(const [key,value] of Object.entries(merchant))assert.ok(page(key==='foundingDate'?'ueber-uns':'impressum').includes(value),value)
   for(const name of ['agb','datenschutzerklaerung','kontakt','ueber-uns','erstattungen-rueckgaben'])
     for(const key of ['legalName','street','postalCode','city','email','telephone'])assert.ok(page(name).includes(merchant[key]),name+' '+key)
   assert.doesNotMatch(JSON.stringify(pages),/Kreuznach|204207|Wolfsburg|570 EUR|Fallersleben|CTF Container GmbH|Cookie-Richtlinie/)

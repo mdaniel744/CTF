@@ -26,7 +26,7 @@ export function Address(){
 }
 export function Footer({categories}){
   return <footer><div className="wrap foot">
-    <div><a href="/"><img src="/media/23.webp" className="brand" width="130" height="65" loading="lazy" alt="CTF Container"/></a><Address/></div>
+    <div><a href="/"><img src="/ctf-container-light.svg" className="brand" width="170" height="50" loading="lazy" alt="CTF Container"/></a><Address/></div>
     <div><h3>Container kaufen</h3>{categories.map(c=><a href={categoryURL(c)} key={c.id}>{c.title}</a>)}</div>
     <div><h3>Service</h3><a href="/ueber-uns/">Über uns</a><a href="/kontakt/">Kontakt</a><a href="/angebot/">Angebot anfragen</a><a href="/mein-konto/">Mein Konto</a><a href="/wishlist/">Wunschliste</a><a href="/vergleich/">Produktvergleich</a></div>
     <div><h3>Informationen</h3>{legal.map(([slug,label])=><a href={'/'+slug+'/'} key={slug} className={slug==='widerruf'?'cancel-contract':undefined}>{label}</a>)}</div>

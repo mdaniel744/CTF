@@ -1,17 +1,19 @@
 import './base.css'
 import './store.css'
 import localFont from 'next/font/local'
-import {cards,categories,live} from '../lib/site'
+import {inventory} from '../lib/inventory'
+import {makeCards,categories,live} from '../lib/site'
 import {site} from '../lib/urls'
 import {Footer} from '../components/Shared'
 import {Store} from '../components/Store'
 import Header from '../components/Header'
 const font=localFont({src:'../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2',display:'swap',weight:'100 900'})
 export const metadata={
-  metadataBase:new URL(site),title:'CTF Container',description:'Neue und gebrauchte Seecontainer in 10, 20 und 40 Fuß. Deutschlandweite Lieferung und persönliche Beratung.',
+  metadataBase:new URL(site),title:'CTF Container',description:'Seecontainer aus Einmalfahrt und Gebrauchtbestand in 10, 20 und 40 Fuß. Deutschlandweite Lieferung und persönliche Beratung.',
   robots:{index:live,follow:true},icons:{icon:'/favicon.png'}
 }
-export default function Layout({children}){
+export default async function Layout({children}){
+  const cards=makeCards(await inventory())
   return <html lang="de"><body className={font.className}>
     <a className="skip" href="#inhalt">Zum Inhalt springen</a>
     <Store cards={cards} categories={categories}>

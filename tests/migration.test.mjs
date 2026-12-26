@@ -70,7 +70,7 @@ test('imported content has text, approved HTML and no unresolved live placeholde
       assert.ok(product[key].replace(/<[^>]+>/g, '').trim(), product.slug + ' ' + key)
     }
   }
-  const paths = new Set(['/', ...pages.map(p => '/' + p.slug + '/'),
+  const paths = new Set(['/', '/widerruf/', '/angebot/', ...pages.map(p => '/' + p.slug + '/'),
     ...categories.map(c => '/produktkategorie/' + c.slug + '/'),
     ...products.map(p => '/produkt/' + p.slug + '/')])
   const terms = pages.find(page => page.slug === 'agb').html
@@ -133,7 +133,8 @@ for (const [file, type, items] of [
       if (type === 'product_variation') assert.equal(item.parent, Number(field(row, 'wp:post_parent')), label)
       else assert.equal(item.slug, field(row, 'wp:post_name'), label)
       if (type === 'page') {
-        assert.equal(item.title, field(row, 'title'), label)
+        if (item.slug==='erstattungen-rueckgaben') assert.equal(item.title,'Widerruf, Rückgabe und Erstattung')
+        else assert.equal(item.title, field(row, 'title'), label)
         continue
       }
       const fields = (row.match(/<wp:postmeta>[\s\S]*?<\/wp:postmeta>/g) ?? [])

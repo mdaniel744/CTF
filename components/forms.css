@@ -14,3 +14,8 @@
 @media(max-width:620px){
  .form .quote-mode button{font-size:13px}
 }
+
+.form .fields .terms input[type=checkbox]{width:18px;height:18px;margin:2px 0}
+.form .fields label.terms{display:flex;align-items:center;margin:0}
+.withdrawal{max-width:720px;margin:auto}.withdrawal .box{margin:24px 0}.withdrawal pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}.withdrawal a:not(.btn){color:var(--blue);text-decoration:underline}.withdrawal .btn{margin-top:16px}
+@media print{header,footer,.success .btn,.success a,.withdrawal button{display:none!important}}

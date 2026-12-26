@@ -18,15 +18,15 @@ Visit [the local store](http://127.0.0.1:4561/). For development, use `npm run d
 
 ## What was imported
 
-The published WordPress exports dated 21 December 2026 determine the active inventory. The August WPvivid backup supplies original media, category references and two slides. The source snapshot includes 14 published pages, 21 products, 2 color variations, 6 categories, 128 assigned tags and 273 distinct gallery photos. Original German URL slugs are retained, including the green 6 m product's historical `12m` URL. Obsolete links have permanent redirects in `next.config.mjs`.
+The WordPress snapshot includes 14 pages, 21 products, 2 color variations, 6 categories, 128 tags and 273 original gallery photos. Corrected product paths redirect from the original slugs. Tag archives remain reachable for bookmarks and are excluded from the sitemap and indexing.
 
 The two home banners use unbranded photographs from the WordPress media library (attachments 41 and 10968). The navigation and homepage share the original blue WooCommerce category images. Individual listings retain the original store photography. Shared controls replace decorative theme icons. The old theme's generic signature image, sample projects, administrative data, nonpublished workshops, drafts and import placeholders are excluded. No WordPress accounts, password hashes, customer records or historical orders are included.
 
-The 10-foot standard product is classified with the 10-foot containers. Its missing copy was summarized from the product attributes. The new two-color High Cube is classified with the new containers. Catalog corrections and fallback rules are listed in `scripts/catalog.py`.
+The storefront uses curated German content in data/pages.json and data/catalog.json. lib/catalog.mjs maps identifiers, redirects and selected galleries. Reimporting replaces editorial corrections. Compare changes in a separate checkout and retain the reviewed content and tests.
 
 ## Performance and checks
 
-Next pre-renders the public pages. Images use local WebP files, separate thumbnails and deferred gallery loads. No runtime WordPress requests, tracking scripts or remote font requests are required. The prebuild, predev and pretest scripts generate disposable image sizes from the tracked full-size WebP files.
+Next renders the current inventory on the server. Images use local WebP files, separate thumbnails and deferred gallery loads. No runtime WordPress requests, tracking scripts or remote font requests are required. The prebuild, predev and pretest scripts generate disposable image sizes from the tracked full-size WebP files.
 
 ```sh
 npm test
@@ -38,14 +38,15 @@ Verification starts the built app on a free loopback port, crawls pages and refe
 
 ## Orders, quotes and accounts
 
-Preview mode is the default. Use test data only. The German delivery charge is €570 gross per order. The server calculates all prices, the single freight fee and the included 19% VAT. SEPA prepayment is arranged after the seller issues payment instructions. The app never charges a payment method or displays unverified bank details.
+Preview mode is the default. Use test data only. Prices include standard delivery and unloading in Germany and 19% VAT. The delivery line is zero. The server validates quantities and recomputes all totals. SEPA prepayment is arranged after the seller issues payment instructions. The app never charges a payment method or displays unverified bank details.
 
-The database stores orders and inquiries. Run `npm run inbox` on the host for recent submissions or `npm run inbox -- CTF-REFERENCE` to inspect one. If using an environment file, use `node --env-file=.env.local scripts/inbox.mjs`. New accounts show only orders submitted while signed in. Guests can check out. Automated email verification, password recovery, inventory reservation and synchronization with WooCommerce are outside the local workflow.
+The database stores orders, withdrawals and inquiries. Run `npm run inbox` on the host for recent submissions or `npm run inbox -- CTF-REFERENCE` to inspect one. If using an environment file, use `node --env-file=.env.local scripts/inbox.mjs`. New accounts show only orders submitted while signed in. Guests can check out. Automated email verification, password recovery and synchronization with WooCommerce are outside the local workflow.
 
 ## Before switching traffic
 
-- Section 19 records the merchant's willingness to participate in dispute resolution without an obligation to do so. The existing returns page is retained. A separate withdrawal notice was not supplied.
-- Confirm the condition of item 10600, the color codes for 10582 and 10587, the collection point stated for 10587 and the heights of 10601 and 10603. Those source fields disagree with the product copy. Confirm current inventory, prices and delivery terms.
+- Section 19 retains willingness to participate in dispute resolution. The returns page covers customer-arranged withdrawal transport estimated at up to €420 per container. The online form provides a downloadable receipt with the original submission time. Before relying on email, connect and test a transactional receipt sender with the authorized webhook.
+- Check the seller against the register, payment beneficiary, invoice and Merchant Center. Verify real product identifiers with suppliers. Do not generate GTINs or manufacturer part numbers.
+- The initial sellable quantity is four per model or color. Only the first successful order reserves units. The server reads persistent reservations for each page and checks the balance again inside the SQLite write transaction. Quotes and withdrawals do not adjust inventory. Reconcile cancellations, inspected returns and new deliveries before making stock available again.
 - Provide a persistent, backed-up directory through `CTF_STORE_DIR` outside the public assets. The default is `.private/`. Preview and live SQLite databases are separate. Run on one persistent Node host. Use HTTPS, forward the original Host header and apply request limits at the proxy.
 - Configure a monitored inbox. An optional `CTF_WEBHOOK_URL` receives new live submissions via HTTPS with an optional server-side `CTF_WEBHOOK_TOKEN`. Use only an authorized recipient. Failed notifications remain visible for follow-up. Arrange invoicing and reconciliation separately.
 - For a reviewed release, set `CTF_STORE_LIVE=1` consistently for tests, build and server runtime. Preview builds disable indexing. Keep secrets in the host environment. Never commit the database, exports, credentials or backup archives.

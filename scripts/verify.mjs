@@ -33,7 +33,7 @@ try{
   await import('./crawl.mjs')
   const aliases={
     '/erstattungen_rueckgaben/':'/erstattungen-rueckgaben/',
-    '/produkt/20ft-high-cube-container-rot/':'/produkt/20-fuss-high-cube-container-rot/',
+    '/produkt/20ft-high-cube-container-rot/':'/produkt/20-fuss-container-verkehrsrot/',
     '/shop/page/2/':'/shop/'
   }
   for(const [path,expected] of Object.entries(aliases)){
@@ -85,7 +85,7 @@ try{
   // Guests can order or request a quote without a session, even with an existing account email.
   const guest=await submitAndRetry(checkout)
   assert.deepEqual(selection(guest),expectedCart)
-  assert.equal(guest.totals.total,5650)
+  assert.equal(guest.totals.total,5080)
   assert.equal(guest.paymentStatus,'unpaid')
   const productQuote=await submitAndRetry(quote)
   assert.deepEqual(selection(productQuote),[{...blue,variant:'RAL 5010'}])
@@ -103,12 +103,21 @@ try{
   const history=await (await fetch(origin+'/api/account/',{headers:{cookie}})).json()
   assert.equal(history.account.orders.length,1)
   assert.equal(history.account.orders[0].reference,order.reference)
-  assert.equal(history.account.orders[0].totals.total,4250)
+  assert.equal(history.account.orders[0].totals.total,3680)
+  const withdrawal=await submitAndRetry({type:'withdrawal',message:'Testauftrag 123'})
+  assert.equal(withdrawal.message,'Testauftrag 123')
+  await reject({type:'withdrawal',message:'  '})
+  await reject({...checkout,items:[{...grey,qty:1}]},409)
+  const greyPage=await fetch(origin+'/produkt/20-fuss-high-cube-seecontainer/?variante=10595')
+  assert((await greyPage.text()).includes('https://schema.org/OutOfStock'))
+  const intl=await submitAndRetry({...checkout,items:[standard],separateBilling:true,billingCountry:'France',billingName:'Test',billingStreet:'1 rue du Test',billingCity:'Paris',billingZip:'75001'})
+  assert.equal(intl.billingCountry,'France')
+  assert.equal(intl.totals.shipping,0)
   for(const type of ['contact','quote']){
     await submitAndRetry({type,message:'Vorschau'})
   }
   await reject({...checkout,preview:false},409)
-  console.log('Verified redirects, 404, guest and account checkout, quote selections, totals, validation, preview mode, retries and contact.')
+  console.log('Verified redirects, 404, guest and account checkout, quote selections, totals, validation, billing, stock, withdrawals, preview mode, retries and contact.')
 }finally{
   if(server.exitCode===null)server.kill()
   await exited

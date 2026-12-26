@@ -181,3 +181,5 @@ address svg{width:18px;height:18px;margin-top:2px}
 }
 @media(max-width:385px){.hero .btn{padding-inline:10px}.actions{gap:7px}.top{font-size:10px}.types .row-heading .text-link{font-size:12px}.foot{gap:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.foot a.cancel-contract{display:inline-block;font-weight:700;color:white;text-decoration:underline;text-underline-offset:4px;padding-block:6px}

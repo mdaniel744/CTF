@@ -15,7 +15,7 @@ test('the 20-foot archive includes all model types and floor finishes', () => {
     Standardcontainer:8, 'Container mit offener Seite':3, Garagencontainer:3
   })
   assert.deepEqual(counts('floor'),{Sperrholzboden:5,'Rutschfester Boden':9})
-  assert.deepEqual(counts('height'),{'High Cube':6,Standardhöhe:8})
+  assert.deepEqual(counts('height'),{'High Cube':4,Standardhöhe:9,'Keine Angabe':1})
   const options=parseFilters('?type=Container+mit+offener+Seite&height=High+Cube&floor=Sperrholzboden')
   assert.deepEqual(ids(filterCards(twentyFt,options)),[10581])
   assert.deepEqual(parseFilters(serializeFilters(options)),options)
@@ -36,7 +36,7 @@ test('size archives point to the correct alternatives with their remaining filte
 test('the 10-foot model without height and floor data is never assigned specifications by inference',()=>{
   const unspecified=products.find(p=>p.id===10556)
   for(const key of ['floor','height']){
-    assert.deepEqual(ids(filterCards(products,{...defaults,[key]:['Keine Angabe']})),[unspecified.id])
+    assert.deepEqual(ids(filterCards(products,{...defaults,[key]:['Keine Angabe']})),key==='height'?[unspecified.id,10603]:[unspecified.id])
     assert.equal(getFacets(products)[key].reduce((sum,f)=>sum+f.count,0),products.length)
   }
   assert.deepEqual(filterCards([unspecified],{...defaults,height:['Standardhöhe']}),[])

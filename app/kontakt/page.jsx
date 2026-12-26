@@ -6,7 +6,7 @@ export default function Contact(){
  const intro=article('kontakt').html.match(/<p>(.*?)<\/p>/)?.[1]
  return <><Crumbs title="Kontakt"/><div className="wrap page"><h1>Kontakt</h1>
    <div className="contact"><div><h2>CTF Container</h2><p>{intro}</p><Address/>
-     <p>Haben Sie Fragen dazu, wie wir Ihrem Unternehmen helfen können? <a href="mailto:info@ctfcontainer.de">Schicken Sie uns eine E-Mail</a>, und wir melden uns in Kürze bei Ihnen.</p></div>
+     <p><a href="/impressum/">Anbieter und Registerangaben</a></p></div>
      <Form type="contact" preview={!live}/>
    </div></div></>
 }

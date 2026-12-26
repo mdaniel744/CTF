@@ -35,11 +35,11 @@ function submit(value, headers = {}) {
   }))
 }
 
-test('computes one flat gross freight fee, rounds included VAT and ignores client prices', () => {
+test('includes delivery in Germany, rounds included VAT and ignores client prices', () => {
   const prepared = prepareSubmission(order, catalog.products)
   assert.equal(prepared.items[0].price, 1840)
   assert.equal(prepared.items[0].variant, 'RAL 7040')
-  assert.deepEqual(prepared.totals, { subtotal: 4640, shipping: 570, vat: 831.85, total: 5210 })
+  assert.deepEqual(prepared.totals, { subtotal: 4640, shipping: 0, vat: 740.84, total: 4640 })
   assert.deepEqual(totals([]), { subtotal: 0, shipping: 0, vat: 0, total: 0 })
 })
 
@@ -70,7 +70,7 @@ test('persists once per id, reports mismatches, and keeps preview traffic local'
   assert.deepEqual(await (await submit(order)).json(), receipt)
   assert.equal((await submit({ ...order, name: 'Other' })).status, 409)
   assert.equal(inbox().length, 1)
-  assert.equal(inbox(receipt.reference).totals.total, 5210)
+  assert.equal(inbox(receipt.reference).totals.total, 4640)
   assert.equal(inbox(receipt.reference).paymentStatus, 'unpaid')
   assert.equal(notifications, 0)
 })
@@ -119,7 +119,7 @@ test('only a configured HTTPS receiver gets the live notification and server tot
   process.env.CTF_WEBHOOK_TOKEN = 'dummy-test'
   try {
     process.env.CTF_WEBHOOK_URL = 'http://example.invalid/'
-    const blocked = await (await submit({ ...order, requestId: randomUUID() })).json()
+    const blocked = await (await submit({ ...order, items:[{id:10576,qty:1}], requestId: randomUUID() })).json()
     assert.equal(send.mock.callCount(), 0)
     assert.equal(inbox(blocked.reference).notification, 'failed')
     process.env.CTF_WEBHOOK_URL = 'https://example.invalid/'
@@ -131,7 +131,7 @@ test('only a configured HTTPS receiver gets the live notification and server tot
     assert.equal(options.headers.Authorization, 'Bearer dummy-test')
     assert.equal(options.headers['Idempotency-Key'], requestId)
     assert.equal(options.redirect, 'error')
-    assert.equal(JSON.parse(options.body).totals.total, 5210)
+    assert.equal(JSON.parse(options.body).totals.total, 4640)
     assert.equal(inbox(receipt.reference).notification, 'sent')
   } finally {
     process.env.CTF_STORE_LIVE = '0'

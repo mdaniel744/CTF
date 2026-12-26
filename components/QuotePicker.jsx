@@ -63,7 +63,7 @@ export default function QuotePicker({cards,selection,onChange}) {
       <div className="qp-order">
         <div className="qp-count"><span>Menge</span><Quantity qty={qty} set={q=>onChange({qty:q})}/></div>
         <div aria-live="polite"><strong>{money(current.price*qty)}</strong>
-          <small>inkl. MwSt. zzgl. <a href="/versand-und-lieferung/" target="_blank" rel="noopener">Versand</a></small>
+          <small>inkl. MwSt. und <a href="/versand-und-lieferung/" target="_blank" rel="noopener">Lieferung in DE</a></small>
         </div>
       </div>
     </> : <>
@@ -79,7 +79,7 @@ export default function QuotePicker({cards,selection,onChange}) {
             {current===m && <Check size={17}/>}
           </button>
         )}</div>
-        <small>Alle Preise inkl. MwSt. zzgl. <a href="/versand-und-lieferung/" target="_blank" rel="noopener">Versand</a></small>
+        <small>Alle Preise inkl. MwSt. und <a href="/versand-und-lieferung/" target="_blank" rel="noopener">Lieferung in DE</a></small>
       </fieldset>}
       <p className="qp-help">Noch unsicher? <button type="button" onClick={requestAdvice}>Ohne Modell anfragen</button></p>
     </>}

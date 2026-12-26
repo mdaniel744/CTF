@@ -10,12 +10,12 @@ export function Hero(){
    {second?<img className="hero-photo" key="open" src="/media/10968.webp" width="1024" height="768" alt="Blau-weißer Seecontainer mit geöffneter Längsseite auf dem Depotgelände"/>:
     <img className="hero-photo" key="depot" alt="Ein Kran hebt einen Seecontainer zwischen gestapelten Containern an" src="/media/41.webp" srcSet="/media/41-sm.webp 780w, /media/41.webp 1680w" sizes="(max-width:700px) 100vw, 70vw" fetchPriority="high" width="1680" height="1116"/>}
    <div className="wrap hero-inner"><div className="hero-text" aria-live="polite">
-      <div className="kicker">{second?'Open Side Container':'Containerhandel seit 2013'}</div>
-      <h1>{second?<>Seecontainer mit<br/>offener Seite</>:<>Neue und gebrauchte<br/>Seecontainer</>}</h1>
-      <p>{second?'Einfach be- und entladen. Die große Seitenöffnung schafft Platz für sperrige Güter und lange Bauteile.':'Geprüfte Container in 10, 20 und 40 Fuß. Direkt ab Depot oder mit Lieferung in ganz Deutschland.'}</p>
+      <div className="kicker">{second?'Open Side Container':'10, 20 und 40 Fuß'}</div>
+      <h1>{second?<>Seecontainer mit<br/>offener Seite</>:<>Seecontainer<br/>kaufen</>}</h1>
+      <p>{second?'Einfach be- und entladen. Die große Seitenöffnung schafft Platz für sperrige Güter und lange Bauteile.':'Einmalfahrt oder gebraucht. Lieferung und Standardentladung in Deutschland sind im Preis enthalten.'}</p>
       <div className="actions"><a className="btn gold" href={second?'/produktkategorie/offener-seiten-container/':'/shop/'}>{second?'Modelle ansehen':'Container entdecken'}</a><a className="btn glass" href="/angebot/">Angebot anfragen</a></div>
     </div>
-    <div className="indicators">{['Neue und gebrauchte Seecontainer','Seecontainer mit offener Seite'].map((name,i)=><button key={name} aria-label={name} aria-pressed={Number(second)===i} onClick={()=>setSecond(!!i)}/>)}</div>
+    <div className="indicators">{['Seecontainer kaufen','Seecontainer mit offener Seite'].map((name,i)=><button key={name} aria-label={name} aria-pressed={Number(second)===i} onClick={()=>setSecond(!!i)}/>)}</div>
    </div>
  </section>
 }

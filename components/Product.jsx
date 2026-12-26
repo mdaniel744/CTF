@@ -1,20 +1,22 @@
 'use client'
-import {useEffect,useState,useRef} from 'react'
+import {useState,useRef} from 'react'
 import {Maximize2,X,ChevronRight,ChevronLeft,Check,Truck,Landmark} from 'lucide-react'
+import {useRouter} from 'next/navigation'
 import {media} from '../lib/urls'
 import {Price,SaveButton,Purchase,Variants,useStore} from './Store'
-export default function Product({p}){
- const [variant,setVariant]=useState(p.variants[0])
+export default function Product({p,selectedId}){
+ const router=useRouter()
+ const variant=p.variants.find(v=>v.id===selectedId)
  const [index,setIndex]=useState(0)
  const {compare}=useStore()
  const dialog=useRef(null),thumbs=useRef(null),touch=useRef(0)
- useEffect(()=>{
-   const id=Number(new URLSearchParams(location.search).get('variante'))
-   const selected=p.variants.find(v=>v.id===id&&v.stock)
-   if(selected)setVariant(selected)
- },[p.variants])
- // WooCommerce variant 10591 inherits its parent's cover, followed by its own photos.
- const images=[...new Set([...(variant?.id===10591?[p.images[0]]:[]),...(variant?.images||[]),...p.images])]
+ const images=(variant||p).images
+ function changeVariant(v){
+   const url=new URL(location.href)
+   if(v.id===p.variants[0].id)url.searchParams.delete('variante')
+   else url.searchParams.set('variante',v.id)
+   router.replace(url.pathname+url.search,{scroll:false})
+ }
  function show(n){
    const next=(n+images.length)%images.length
    setIndex(next)
@@ -37,12 +39,12 @@ export default function Product({p}){
    </div>
    <div className="buy">
      <div className="buy-top"><span>{p.attributes.Größe} · {p.attributes.Zustand}</span><SaveButton id={p.id}/><SaveButton id={p.id} compare/></div>
-     <h1>{p.title}</h1>
-     {p.sku&&<small>Art.-Nr. {p.sku}</small>}
-     <div className="offer"><Price offer={variant||p}/><small>inkl. 19 % MwSt. zzgl. <a href="/versand-und-lieferung/">570 € Versand</a></small></div>
-     <Variants p={p} selected={variant} onSelect={v=>{setVariant(v);setIndex(0);thumbs.current.scrollLeft=0}}/>
-     <ul className="facts"><li><Check/>{(variant||p).stock?'Auf Lager':'Aktuell nicht verfügbar'}</li>
-       <li><Truck/>Lieferung in der Regel in 3–10 Werktagen</li><li><Landmark/>Vorkasse per SEPA-Überweisung</li></ul>
+     <h1>{p.title}{variant&&' – '+variant.label}</h1>
+     {(variant||p).sku&&<small>Art.-Nr. {(variant||p).sku}</small>}
+     <div className="offer"><Price offer={variant||p}/><small>inkl. 19 % MwSt. und <a href="/versand-und-lieferung/">Lieferung in DE</a></small></div>
+     <Variants p={p} selected={variant} onSelect={changeVariant}/>
+     <ul className="facts"><li><Check/>{(variant||p).stock?'Auf Lager':'Aktuell nur auf Anfrage'}</li>
+       <li><Truck/>3–10 Werktage nach Zahlungseingang · Standardentladung inklusive</li><li><Landmark/>Vorkasse per SEPA-Überweisung</li></ul>
      <Purchase p={p} variant={variant}/>
      {compare.includes(p.id)&&<a className="compare-link" href="/vergleich/">Zum Produktvergleich ({compare.length})</a>}
    </div>

@@ -1,9 +1,11 @@
+import {redirects} from './lib/catalog.mjs'
 const aliases = {
+  ...redirects,
   '/startseite/':'/',
   '/erstattungen_rueckgaben/':'/erstattungen-rueckgaben/',
   '/ruecktrittsbedingungen/':'/erstattungen-rueckgaben/',
-  '/produkt/20ft-high-cube-container-rot/':'/produkt/20-fuss-high-cube-container-rot/',
-  '/produkt/20-fuss-hc-container-gruen-6m/':'/produkt/20-fuss-hc-container-gruen-12m/',
+  '/produkt/20ft-high-cube-container-rot/':'/produkt/20-fuss-container-verkehrsrot/',
+  '/produkt/20-fuss-hc-container-gruen-6m/':'/produkt/20-fuss-container-gruen-6m/',
   '/produkt/20-fuss-werkstattcontainer/':'/produktkategorie/20fuss-container/',
   '/shop/page/2/':'/shop/',
   '/produktkategorie/20fuss-container/page/2/':'/produktkategorie/20fuss-container/',

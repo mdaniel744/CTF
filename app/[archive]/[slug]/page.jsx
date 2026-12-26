@@ -17,7 +17,7 @@ async function find(params){
 export async function generateMetadata({params}){
  const {category,tag}=await find(params)
  const title=(category||tag).title
- return meta(title,category?categoryURL(category):tagURL(tag),title+' im CTF Container Shop. Vergleichen Sie verfügbare Modelle, technische Daten und Preise.',category?.image)
+ return meta(title,category?categoryURL(category):tagURL(tag),title+' im CTF Container Shop. Vergleichen Sie verfügbare Modelle, technische Daten und Preise.',category?.image,Boolean(tag))
 }
 export default async function Listing({params}){
  const result=await find(params), item=result.category||result.tag

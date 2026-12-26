@@ -59,7 +59,7 @@ test('registration separates guest orders and links only new authenticated purch
   const own = await current(cookie)
   assert.equal(own.orders.length, 1)
   assert.equal(own.orders[0].reference, purchase.reference)
-  assert.equal(own.orders[0].totals.total, 1970)
+  assert.equal(own.orders[0].totals.total, 1400)
   const other = await login('register', { email: 'other@example.invalid' })
   assert.deepEqual((await current(session(other))).orders, [])
 

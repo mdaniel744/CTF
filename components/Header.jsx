@@ -5,6 +5,7 @@ import {productURL,matches,money,media} from '../lib/urls'
 import {Dialog,useStore} from './Store'
 import CategoryTiles from './CategoryTiles'
 
+import {merchant,phoneLink,mailLink} from '../lib/merchant.mjs'
 const links=[['/versand-und-lieferung/','Versand & Lieferung'],['/ueber-uns/','Über uns'],['/kontakt/','Kontakt']]
 function NavLinks(){return links.map(([href,name])=><a key={href} href={href}>{name}</a>)}
 function SearchBox(){
@@ -94,9 +95,9 @@ export default function Header(){
   const {panel,setPanel,count,wishes,compare,categories}=useStore()
   return <header>
    <div className="top"><div className="wrap">
-    <a href="tel:+4915907925032"><Phone/>+49 1590 7925032</a>
-    <a className="top-mail" href="mailto:info@ctfcontainer.de"><Mail/>info@ctfcontainer.de</a>
-    <a className="top-ship" href="/versand-und-lieferung/"><Truck/>Deutschlandweite Lieferung</a>
+    <a href={phoneLink}><Phone/>{merchant.telephone}</a>
+    <a className="top-mail" href={mailLink}><Mail/>{merchant.email}</a>
+    <a className="top-ship" href="/versand-und-lieferung/"><Truck/>Kostenlose Lieferung in DE</a>
    </div></div>
    <div className="wrap navbar">
     <button className="icon mobile-menu" onClick={()=>setPanel('menu')} aria-label="Menü öffnen"><Menu/></button>

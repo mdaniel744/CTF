@@ -1,4 +1,5 @@
 import {ChevronRight,Mail,Phone,MapPin,Clock3} from 'lucide-react'
+import {merchant,phoneLink,mailLink} from '../lib/merchant.mjs'
 import {categoryURL} from '../lib/urls'
 export function JsonLd({data}){
   return <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(data).replaceAll('<','\\u003c')}} />
@@ -11,14 +12,15 @@ export function Copy({html,className=''}){
 }
 export const legal=[
   ['versand-und-lieferung','Versand und Lieferung'],['zahlungsbedingungen','Zahlungsbedingungen'],
-  ['erstattungen-rueckgaben','Rückgabe und Erstattung'],['agb','AGB'],
+  ['erstattungen-rueckgaben','Rückgabe und Erstattung'],['widerruf','Vertrag widerrufen'],['agb','AGB'],
   ['datenschutzerklaerung','Datenschutzerklärung'],['impressum','Impressum']
 ]
 export function Address(){
   return <address>
-    <a href="tel:+4915907925032"><Phone/>+49 1590 7925032</a>
-    <a href="mailto:info@ctfcontainer.de"><Mail/>info@ctfcontainer.de</a>
-    <span><MapPin/>Nikolaus-Otto-Straße 5<br/>55543 Bad Kreuznach</span>
+    <strong>{merchant.legalName}</strong>
+    <a href={phoneLink}><Phone/>{merchant.telephone}</a>
+    <a href={mailLink}><Mail/>{merchant.email}</a>
+    <span><MapPin/>{merchant.street}<br/>{merchant.postalCode} {merchant.city}, Deutschland</span>
     <span><Clock3/>Mo – Fr, 6:00 – 20:00 Uhr</span>
   </address>
 }
@@ -27,6 +29,6 @@ export function Footer({categories}){
     <div><a href="/"><img src="/media/23.webp" className="brand" width="130" height="65" loading="lazy" alt="CTF Container"/></a><Address/></div>
     <div><h3>Container kaufen</h3>{categories.map(c=><a href={categoryURL(c)} key={c.id}>{c.title}</a>)}</div>
     <div><h3>Service</h3><a href="/ueber-uns/">Über uns</a><a href="/kontakt/">Kontakt</a><a href="/angebot/">Angebot anfragen</a><a href="/mein-konto/">Mein Konto</a><a href="/wishlist/">Wunschliste</a><a href="/vergleich/">Produktvergleich</a></div>
-    <div><h3>Informationen</h3>{legal.map(([slug,label])=><a href={'/'+slug+'/'} key={slug}>{label}</a>)}</div>
-  </div><div className="wrap end"><span>© {new Date().getFullYear()} CTF Container GmbH · Alle Rechte vorbehalten</span><span>Alle Preise inkl. 19 % MwSt. zzgl. <a href="/versand-und-lieferung/">Versandkosten</a></span></div></footer>
+    <div><h3>Informationen</h3>{legal.map(([slug,label])=><a href={'/'+slug+'/'} key={slug} className={slug==='widerruf'?'cancel-contract':undefined}>{label}</a>)}</div>
+  </div><div className="wrap end"><span>© {new Date().getFullYear()} {merchant.legalName} · Alle Rechte vorbehalten</span><span>Alle Preise inkl. 19 % MwSt. und <a href="/versand-und-lieferung/">Lieferung in DE</a></span></div></footer>
 }

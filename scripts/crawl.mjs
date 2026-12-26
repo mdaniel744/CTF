@@ -1,10 +1,10 @@
-import catalog from '../data/catalog.json' with {type:'json'}
+import * as catalog from '../lib/catalog.mjs'
 import pages from '../data/pages.json' with {type:'json'}
 import {gzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
 import {productURL,categoryURL,tagURL,site} from '../lib/urls.js'
 const base=process.argv[2]||'http://127.0.0.1:4561'
-const paths=[...pages.filter(p=>p.type==='page').map(p=>p.id===4593?'/':'/'+p.slug+'/'),...catalog.categories.map(categoryURL),...catalog.products.map(productURL),...catalog.tags.map(tagURL),'/angebot/','/vergleich/']
+const paths=[...pages.filter(p=>p.type==='page').map(p=>p.id===4593?'/':'/'+p.slug+'/'),...catalog.categories.map(categoryURL),...catalog.products.map(productURL),...catalog.tags.map(tagURL),'/angebot/','/vergleich/','/widerruf/',...catalog.products.flatMap(p=>p.variants.slice(1).map(v=>catalog.offerUrl(p,v)))]
 const all=new Set(paths), assets=new Set(), errors=[]
 async function parallel(queue,fn){
  const todo=[...queue]
@@ -23,13 +23,28 @@ await parallel(paths,async path=>{
  const html=await res.text()
  assert.equal((html.match(/<h1\b/g)||[]).length,1,'expected one heading')
  assert(html.includes('rel="canonical" href="'+site+path+'"'),'canonical')
- if(!['/kasse/','/warenkorb/','/mein-konto/','/vergleich/','/wishlist/'].includes(path))assert(sitemap.includes('<loc>'+site+path+'</loc>'),'sitemap')
+ if(path.startsWith('/produkt-schlagwort/')||path==='/widerruf/'){
+   assert(!sitemap.includes('<loc>'+site+path+'</loc>'),'unexpected in sitemap')
+   assert(html.includes('noindex'),'hidden archive')
+ }else if(!['/kasse/','/warenkorb/','/mein-konto/','/vergleich/','/wishlist/'].includes(path))assert(sitemap.includes('<loc>'+site+path+'</loc>'),'sitemap')
  for(const [_,link] of html.matchAll(/(?:href|src)="(\/[^"]+)"/g)){
    const file=link.split('?')[0]
    if(/\.(?:webp|png|js|css|woff2)$/.test(file))assets.add(file)
    else if(!all.has(file))errors.push([path,'unknown link '+file])
  }
  for(const [,json] of html.matchAll(/<script type="application\/ld\+json">(.+?)<\/script>/g))JSON.parse(json)
+ if(path.startsWith('/produkt/')){
+   const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)?.[1])
+   assert.equal(schema.offers.url,site+path)
+   assert.equal(schema.offers.shippingDetails.shippingRate.value,0)
+   assert.equal(schema.offers.itemCondition,'https://schema.org/UsedCondition')
+   if(path.includes('variante=10595')){
+     assert.equal(schema.offers.price,'1840.00')
+     assert.equal(schema.sku,'10405-10595')
+     assert(html.includes('src="/media/10632.webp"'))
+     assert(html.includes('1.840,00'))
+   }
+ }
  if(path==='/angebot/'){
    assert(html.includes('class="quote-picker"')&&html.includes('Ohne Modell anfragen'),'missing quote picker')
    for(const size of ['10 Fuß','20 Fuß','40 Fuß'])assert(html.includes('>'+size+'</button>'),'missing quote size '+size)
